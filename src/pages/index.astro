@@ -20,7 +20,7 @@ const quiz = JSON.stringify(products.map((p) => ({ slug: p.slug, name: p.name, h
   <!-- Hero -->
   <section data-hero class="relative grid min-h-[100svh] overflow-hidden bg-espresso text-alabaster lg:grid-cols-[1.05fr_1fr]">
     <div class="relative order-1 h-[62svh] overflow-hidden lg:order-2 lg:h-auto">
-      <div data-parallax="0.18" class="absolute inset-0 will-change-transform">
+      <div data-parallax="0.18" class="absolute inset-x-0 -top-[12%] h-[124%] will-change-transform">
         <img class="hero-img h-full w-full object-cover" src={unsplash(photos.B14, 1600, 1800)} srcset={srcset(photos.B14, 1.1)} sizes="(min-width:1024px) 50vw, 100vw" alt="Frasco de perfume ámbar sobre seda" fetchpriority="high" />
       </div>
       <div class="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/10 to-black/30 lg:bg-gradient-to-r lg:from-espresso/40 lg:via-transparent lg:to-transparent"></div>
@@ -116,7 +116,7 @@ const quiz = JSON.stringify(products.map((p) => ({ slug: p.slug, name: p.name, h
 
   <!-- Encuentra tu aroma -->
   <section id="encuentra" class="relative mt-28 overflow-hidden bg-espresso text-alabaster" aria-labelledby="h-quiz">
-    <img src={unsplash(photos.A22, 1600)} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-25" data-parallax="-0.06" />
+    <div class="absolute inset-x-0 -top-[25%] h-[150%]" data-parallax="-0.08"><img src={unsplash(photos.A22, 1600)} alt="" loading="lazy" class="h-full w-full object-cover opacity-25" /></div>
     <div class="container-x relative grid gap-12 py-24 lg:grid-cols-2 lg:py-32">
       <div data-reveal>
         <h2 id="h-quiz" class="display text-5xl sm:text-6xl">Encuentra tu aroma en tres preguntas</h2>
@@ -153,7 +153,7 @@ const quiz = JSON.stringify(products.map((p) => ({ slug: p.slug, name: p.name, h
   <!-- El oficio -->
   <section class="container-x grid items-center gap-12 pt-28 lg:grid-cols-2 lg:gap-20" aria-labelledby="h-of">
     <div class="relative aspect-[4/5] overflow-hidden" data-reveal="clip">
-      <img src={unsplash(photos.A17, 1000, 1250)} srcset={srcset(photos.A17, 1.25)} sizes="(min-width:1024px) 50vw, 100vw" alt="Gota de esencia cayendo sobre frascos de vidrio" loading="lazy" class="h-full w-full object-cover" data-parallax="-0.04" />
+      <img src={unsplash(photos.A17, 1000, 1250)} srcset={srcset(photos.A17, 1.25)} sizes="(min-width:1024px) 50vw, 100vw" alt="Gota de esencia cayendo sobre frascos de vidrio" loading="lazy" class="h-full w-full scale-110 object-cover" />
     </div>
     <div>
       <h2 id="h-of" data-reveal class="display text-5xl sm:text-6xl">Comprar perfume en línea, sin dudas</h2>

@@ -15,7 +15,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 
 ---
 <Base title={`Perfumes ${c.title.toLowerCase()}`} description={`${c.blurb} ${items.length} perfumes originales con envío a todo Costa Rica.`} breadcrumbs={[{ name: 'Colecciones', href: '/colecciones/' }, { name: c.title, href: `/colecciones/${c.slug}/` }]} jsonld={ld}>
   <section class="relative h-[52vh] min-h-[380px] overflow-hidden bg-espresso text-alabaster">
-    <img src={unsplash(banner, 1800, 900)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-70" data-parallax="0.25" transition:name={`banner-${c.slug}`} />
+    <img src={unsplash(banner, 1800, 900)} alt="" class="absolute inset-x-0 -top-[20%] h-[140%] w-full object-cover opacity-70" data-parallax="0.2" transition:name={`banner-${c.slug}`} />
     <div class="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent"></div>
     <div class="container-x relative flex h-full flex-col justify-end pb-12">
       <nav aria-label="Ruta" class="text-[13px] text-alabaster/70"><a href={`${base}/`} class="link-u">Inicio</a> / <a href={`${base}/colecciones/`} class="link-u">Colecciones</a> / {c.title}</nav>

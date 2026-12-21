@@ -118,7 +118,12 @@ function header() {
   const apply = () => {
     const y = window.scrollY;
     h.dataset.solid = String(!overHero || y > 40);
-    if (!reduce()) par.forEach((p) => { p.style.transform = `translate3d(0, ${y * Number(p.dataset.parallax || 0.2)}px, 0)`; });
+    if (!reduce()) par.forEach((p) => {
+      const r = (p.parentElement || p).getBoundingClientRect();
+      if (r.bottom < -200 || r.top > innerHeight + 200) return;
+      const delta = r.top + r.height / 2 - innerHeight / 2;
+      p.style.transform = `translate3d(0, ${-delta * Number(p.dataset.parallax || 0.2)}px, 0)`;
+    });
     ticking = false;
   };
   scrollHandler = () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } };
