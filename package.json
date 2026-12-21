@@ -14,5 +14,8 @@
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.2",
     "tailwindcss": "^4.3.5"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }
