@@ -9,7 +9,7 @@ const { c } = Astro.props;
 const items = products.filter((p) => p.collections.includes(c.slug));
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const banners: Record<string, string> = { dama: photos.B14, caballero: photos.B9, unisex: photos.B5, estuches: photos.B13, 'body-mist': photos.A19, novedades: photos.A17, 'mas-vendidos': photos.B17, ofertas: photos.B12, regalos: photos.B4 };
-const banner = banners[c.slug] ?? photos.B1;
+const banner = banners[c.slug] ?? photos.B7;
 const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.title, description: c.blurb,
   mainEntity: { '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(`${base}/producto/${p.slug}/`, Astro.site).href, name: p.name })) } };
 ---

@@ -134,7 +134,8 @@ function announcements() {
   (box as any)._t = setInterval(() => {
     items[i].classList.add('opacity-0', '-translate-y-2'); items[i].setAttribute('aria-hidden', 'true');
     i = (i + 1) % items.length;
-    items[i].classList.remove('opacity-0', '-translate-y-2'); items[i].removeAttribute('aria-hidden');
+    const next = items[i];
+    setTimeout(() => { next.classList.remove('opacity-0', '-translate-y-2'); next.removeAttribute('aria-hidden'); }, 520);
   }, 4200);
 }
 

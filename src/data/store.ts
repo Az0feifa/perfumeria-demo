@@ -72,7 +72,7 @@ export const products: Product[] = [
     sizes: [{ ml: 30, price: 24500 }, { ml: 90, price: 46000 }], notes: { salida: ['Mandarina', 'Neroli'], corazon: ['Azahar', 'Peonía'], fondo: ['Almizcle blanco', 'Sándalo'] },
     description: 'Floral luminoso, limpio y femenino. Azahar y peonía sobre un fondo suave de almizcle.',
     colors: { glass: '#fbeff2', liquid: '#f0b8c4', cap: '#d9b56c' }, shape: 'round', tags: ['nuevo'], collections: ['dama', 'novedades'], stock: 20, occasion: 'Día y primavera' }),
-  p({ slug: 'noir-pacifico', img: '1553699357-fdefb876c402', img2: '1598634222670-87c5f558119c', name: 'Noir Pacífico', house: 'Noir Pacífico', gender: 'caballero', family: 'Fresco', concentration: 'EDP',
+  p({ slug: 'noir-pacifico', img: '1553699357-fdefb876c402', img2: '1594125311687-3b1b3eafa9f4', name: 'Noir Pacífico', house: 'Noir Pacífico', gender: 'caballero', family: 'Fresco', concentration: 'EDP',
     sizes: [{ ml: 100, price: 49500 }, { ml: 200, price: 72000 }], notes: { salida: ['Sal marina', 'Toronja'], corazon: ['Salvia', 'Geranio'], fondo: ['Musgo de roble', 'Ámbar'] },
     description: 'Acuático intenso con alma de noche costera. Proyección alta y buena duración.',
     colors: { glass: '#1f2d3d', liquid: '#3d6e8f', cap: '#c0c0c0' }, shape: 'tall', tags: ['top'], collections: ['caballero', 'mas-vendidos'], stock: 15, occasion: 'Salidas y verano' }),
