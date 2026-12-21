@@ -1,0 +1,26 @@
+@import "tailwindcss";
+@import "@fontsource/cormorant-garamond/500.css";
+@import "@fontsource/cormorant-garamond/600.css";
+
+@theme {
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-ivory: #faf7f2;
+  --color-sand: #efe7da;
+  --color-ink: #1d1a17;
+  --color-muted: #6b625a;
+  --color-amber: #a8651e;
+  --color-amber-dark: #8a4f12;
+  --color-line: #e4dccf;
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-ivory text-ink font-sans antialiased; }
+@utility container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber; }
+@utility btn-primary { @apply btn bg-ink text-ivory hover:bg-amber-dark; }
+@utility btn-outline { @apply btn border border-ink text-ink hover:bg-ink hover:text-ivory; }
+@utility eyebrow { @apply text-xs font-semibold uppercase tracking-[0.2em] text-amber-dark; }
+@utility h-display { @apply font-display font-semibold tracking-tight; }
+@utility field { @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-ink; }
+.prose-faq summary::-webkit-details-marker { display: none; }

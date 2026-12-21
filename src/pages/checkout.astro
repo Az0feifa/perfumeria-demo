@@ -1,0 +1,127 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+const provincias = ['San José', 'Alajuela', 'Cartago', 'Heredia', 'Guanacaste', 'Puntarenas', 'Limón'];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Base title="Checkout" description="Finaliza tu compra de perfumes: datos de envío y método de pago.">
+  <section class="container-x max-w-6xl pt-10">
+    <div class="rounded-xl border-2 border-dashed border-amber bg-amber/10 p-4 text-sm">
+      <strong>Checkout de demostración.</strong> Aquí no se cobra nada y los datos no se envían a ningún lado. En la tienda real, el pago con tarjeta se hace en la pasarela segura del procesador (por ejemplo, Tilopay en Shopify) y esta página nunca ve los números de la tarjeta.
+    </div>
+    <h1 class="h-display mt-8 text-5xl">Finalizar compra</h1>
+    <form id="co" class="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]" novalidate>
+      <div class="space-y-10">
+        <fieldset class="grid gap-4 sm:grid-cols-2">
+          <legend class="mb-2 text-lg font-semibold">1. Contacto</legend>
+          <label class="text-sm sm:col-span-2">Nombre completo<input required name="nombre" autocomplete="name" class="field mt-1" /></label>
+          <label class="text-sm">Correo<input required type="email" name="email" autocomplete="email" class="field mt-1" /></label>
+          <label class="text-sm">Celular (WhatsApp)<input required type="tel" name="tel" autocomplete="tel" placeholder="8888-8888" class="field mt-1" /></label>
+        </fieldset>
+
+        <fieldset class="space-y-3">
+          <legend class="mb-2 text-lg font-semibold">2. Entrega</legend>
+          {[
+            { v: 'correos', t: 'Correos de Costa Rica', d: '2 a 4 días hábiles, todo el país', price: 2500 },
+            { v: 'gam', t: 'Mensajería GAM', d: '24 a 48 horas en la Gran Área Metropolitana', price: 3500 },
+            { v: 'retiro', t: 'Retiro en tienda', d: 'San Pedro, normalmente el mismo día', price: 0 },
+          ].map((o, i) => (
+            <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-white p-4 has-[:checked]:border-ink">
+              <input type="radio" name="envio" value={o.v} data-price={o.price} checked={i === 0} class="h-4 w-4 accent-[#1d1a17]" />
+              <span class="flex-1"><span class="block font-medium">{o.t}</span><span class="text-xs text-muted">{o.d}</span></span>
+              <span class="text-sm font-semibold">{o.price ? `₡${new Intl.NumberFormat('es-CR').format(o.price)}` : 'Gratis'}</span>
+            </label>
+          ))}
+          <div id="addr" class="grid gap-4 pt-2 sm:grid-cols-3">
+            <label class="text-sm">Provincia<select name="provincia" class="field mt-1">{provincias.map((p) => <option>{p}</option>)}</select></label>
+            <label class="text-sm">Cantón<input name="canton" class="field mt-1" /></label>
+            <label class="text-sm">Distrito<input name="distrito" class="field mt-1" /></label>
+            <label class="text-sm sm:col-span-3">Dirección exacta (señas)<textarea name="direccion" rows="2" class="field mt-1" placeholder="Ej.: 200 m norte de la iglesia, casa color beige"></textarea></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="space-y-3">
+          <legend class="mb-2 text-lg font-semibold">3. Pago</legend>
+          {[
+            { v: 'tarjeta', t: 'Tarjeta de crédito o débito', d: 'Visa, Mastercard, American Express. Se abre la pasarela segura del procesador.', icon: 'card' },
+            { v: 'cuotas', t: 'Cuotas con tarjeta BAC', d: 'Plazos disponibles según tu tarjeta participante.', icon: 'card' },
+            { v: 'sinpe', t: 'SINPE Móvil', d: 'Te mostramos el número y subes el comprobante.', icon: 'phone' },
+            { v: 'transferencia', t: 'Transferencia bancaria', d: 'Cuentas IBAN en BN, BCR y BAC.', icon: 'shield' },
+          ].map((o, i) => (
+            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-white p-4 has-[:checked]:border-ink">
+              <input type="radio" name="pago" value={o.v} checked={i === 0} class="mt-1 h-4 w-4 accent-[#1d1a17]" />
+              <Icon name={o.icon} class="mt-0.5 h-5 w-5 text-amber-dark" />
+              <span><span class="block font-medium">{o.t}</span><span class="text-xs text-muted">{o.d}</span></span>
+            </label>
+          ))}
+          <p id="pay-note" class="rounded-lg bg-sand p-3 text-xs text-muted">Al confirmar, en la tienda real se abriría la pasarela de pago segura. En esta demo solo se simula la confirmación.</p>
+        </fieldset>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="regalo" class="h-4 w-4 accent-[#1d1a17]" /> Empacar para regalo (₡1 000)</label>
+      </div>
+
+      <aside class="h-fit rounded-2xl border border-line bg-white p-6 lg:sticky lg:top-24">
+        <h2 class="font-semibold">Resumen del pedido</h2>
+        <ul id="sum-items" class="mt-4 space-y-3 text-sm"></ul>
+        <div class="mt-4 flex gap-2"><input class="field" placeholder="Código de descuento" aria-label="Código de descuento" id="code" /><button type="button" id="apply" class="btn-outline !px-4 !py-2">Aplicar</button></div>
+        <p id="code-msg" class="mt-1 text-xs text-muted">Prueba con DEMO10</p>
+        <dl class="mt-4 space-y-2 border-t border-line pt-4 text-sm">
+          <div class="flex justify-between"><dt>Subtotal</dt><dd id="s-sub">₡0</dd></div>
+          <div class="flex justify-between"><dt>Descuento</dt><dd id="s-desc">₡0</dd></div>
+          <div class="flex justify-between"><dt>Envío</dt><dd id="s-ship">₡0</dd></div>
+          <div class="flex justify-between"><dt>Regalo</dt><dd id="s-gift">₡0</dd></div>
+          <div class="flex justify-between border-t border-line pt-3 text-base font-semibold"><dt>Total</dt><dd id="s-total">₡0</dd></div>
+        </dl>
+        <button class="btn-primary mt-6 w-full" type="submit">Confirmar pedido (demo)</button>
+        <p id="err" class="mt-2 hidden text-xs text-red-700" role="alert"></p>
+        <p class="mt-3 text-center text-xs text-muted">No se realiza ningún cobro.</p>
+      </aside>
+    </form>
+  </section>
+  <script>
+    import { getCart, subtotal, fmt, clearCart } from '../scripts/cart';
+    const base = document.body.dataset.base || '';
+    const form = document.getElementById('co') as HTMLFormElement;
+    let desc = 0;
+    const calc = () => {
+      const c = getCart();
+      const sub = subtotal(c);
+      document.getElementById('sum-items')!.innerHTML = c.length ? c.map((i) => `<li class="flex justify-between gap-3"><span>${i.qty} × ${i.name} ${i.ml} ml</span><span>${fmt(i.price * i.qty)}</span></li>`).join('') : `<li class="text-muted">Carrito vacío. <a class="underline" href="${base}/catalogo/">Agrega un perfume</a>.</li>`;
+      const env = form.querySelector<HTMLInputElement>('input[name=envio]:checked')!;
+      const ship = sub >= 50000 || env.value === 'retiro' ? 0 : +env.dataset.price!;
+      const gift = (form.regalo as HTMLInputElement).checked ? 1000 : 0;
+      const d = Math.round(sub * desc);
+      document.getElementById('addr')!.classList.toggle('hidden', env.value === 'retiro');
+      document.getElementById('s-sub')!.textContent = fmt(sub);
+      document.getElementById('s-desc')!.textContent = d ? '−' + fmt(d) : fmt(0);
+      document.getElementById('s-ship')!.textContent = ship ? fmt(ship) : 'Gratis';
+      document.getElementById('s-gift')!.textContent = fmt(gift);
+      document.getElementById('s-total')!.textContent = fmt(sub - d + ship + gift);
+      const pago = form.querySelector<HTMLInputElement>('input[name=pago]:checked')!.value;
+      document.getElementById('pay-note')!.textContent = {
+        tarjeta: 'Al confirmar, en la tienda real se abriría la pasarela de pago segura para escribir la tarjeta. En esta demo solo se simula.',
+        cuotas: 'Al confirmar, la pasarela te muestra los plazos disponibles para tu tarjeta BAC. En esta demo solo se simula.',
+        sinpe: 'Al confirmar verías el número SINPE Móvil de la tienda y un espacio para subir el comprobante. En esta demo solo se simula.',
+        transferencia: 'Al confirmar verías las cuentas IBAN de la tienda. En esta demo solo se simula.',
+      }[pago]!;
+    };
+    form.addEventListener('input', calc);
+    document.getElementById('apply')!.addEventListener('click', () => {
+      const ok = (document.getElementById('code') as HTMLInputElement).value.trim().toUpperCase() === 'DEMO10';
+      desc = ok ? 0.1 : 0;
+      document.getElementById('code-msg')!.textContent = ok ? 'Código aplicado: 10 % de descuento.' : 'Ese código no existe. Prueba con DEMO10.';
+      calc();
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const err = document.getElementById('err')!;
+      if (!getCart().length) { err.textContent = 'Tu carrito está vacío.'; err.classList.remove('hidden'); return; }
+      if (!form.checkValidity()) { err.textContent = 'Completa nombre, correo y celular.'; err.classList.remove('hidden'); form.reportValidity(); return; }
+      const n = 'VL-' + Math.floor(100000 + Math.random() * 900000);
+      sessionStorage.setItem('velora-order', JSON.stringify({ n, total: document.getElementById('s-total')!.textContent, pago: (form.querySelector('input[name=pago]:checked') as HTMLInputElement).value }));
+      clearCart();
+      location.href = `${base}/gracias/`;
+    });
+    document.addEventListener('cart:change', calc);
+    calc();
+  </script>
+</Base>

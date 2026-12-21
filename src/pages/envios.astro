@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Envíos, cambios y garantía" description="Costos y tiempos de envío en Costa Rica, retiro en tienda, cambios en 8 días y garantía de originalidad." breadcrumbs={[{ name: 'Envíos', href: '/envios/' }]}>
+  <section class="container-x max-w-3xl pt-10">
+    <h1 class="h-display text-5xl">Envíos, cambios y garantía</h1>
+    <h2 class="h-display mt-10 text-3xl">Envíos</h2>
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full border-collapse text-sm">
+        <thead><tr class="border-b border-ink text-left"><th class="py-2">Método</th><th>Tiempo</th><th>Costo</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          <tr><td class="py-3">Correos de Costa Rica</td><td>2 a 4 días hábiles</td><td>₡2 500</td></tr>
+          <tr><td class="py-3">Mensajería GAM</td><td>24 a 48 horas</td><td>₡3 500</td></tr>
+          <tr><td class="py-3">Retiro en tienda</td><td>Mismo día</td><td>Gratis</td></tr>
+          <tr><td class="py-3 font-semibold">Compras desde ₡50 000</td><td>—</td><td class="font-semibold">Envío gratis</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h2 class="h-display mt-10 text-3xl">Cambios</h2>
+    <p class="mt-3 text-muted">Puedes cambiar un perfume en los 8 días naturales siguientes a la entrega si está sellado y sin uso. Si llegó dañado, lo reponemos sin costo.</p>
+    <h2 class="h-display mt-10 text-3xl">Garantía de originalidad</h2>
+    <p class="mt-3 text-muted">Todos los productos son originales y vienen sellados. Puedes revisarlos al recibirlos antes de firmar la entrega.</p>
+  </section>
+</Base>

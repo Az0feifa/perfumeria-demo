@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Icon from '../components/Icon.astro';
+import { products, genderLabel } from '../data/store';
+const houses = [...new Set(products.map((p) => p.house))].sort();
+const families = [...new Set(products.map((p) => p.family))].sort();
+const concs = [...new Set(products.map((p) => p.concentration))];
+const groups = [
+  { key: 'gender', title: 'Género', opts: Object.entries(genderLabel).map(([v, l]) => ({ v, l })) },
+  { key: 'family', title: 'Familia olfativa', opts: families.map((v) => ({ v, l: v })) },
+  { key: 'conc', title: 'Concentración', opts: concs.map((v) => ({ v, l: v })) },
+  { key: 'house', title: 'Casa', opts: houses.map((v) => ({ v, l: v })) },
+];
+const itemList = {
+  '@context': 'https://schema.org', '@type': 'ItemList', name: 'Catálogo de perfumes',
+  itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(`${import.meta.env.BASE_URL}producto/${p.slug}/`, Astro.site).href, name: p.name })),
+};
+---
+<Base title="Catálogo de perfumes originales" description="Catálogo completo de perfumes originales de dama, caballero y unisex con filtros por familia olfativa, concentración, casa y precio. Envíos a todo Costa Rica." breadcrumbs={[{ name: 'Catálogo', href: '/catalogo/' }]} jsonld={itemList}>
+  <section class="container-x pt-10">
+    <nav aria-label="Ruta" class="text-xs text-muted"><a href={import.meta.env.BASE_URL} class="hover:underline">Inicio</a> / Catálogo</nav>
+    <h1 class="h-display mt-3 text-5xl">Catálogo</h1>
+    <p class="mt-2 max-w-2xl text-muted">Filtra por lo que te gusta. Cada perfume indica su familia olfativa, concentración y tamaños disponibles.</p>
+  </section>
+
+  <section class="container-x mt-8 lg:grid lg:grid-cols-[260px_1fr] lg:gap-10">
+    <aside id="filters" class="hidden lg:block" aria-label="Filtros">
+      <form id="filter-form" class="space-y-6 lg:sticky lg:top-24">
+        <div>
+          <label for="q" class="text-sm font-semibold">Buscar</label>
+          <input id="q" name="q" type="search" placeholder="Nombre, casa o familia" class="field mt-2" />
+        </div>
+        {groups.map((g) => (
+          <fieldset>
+            <legend class="text-sm font-semibold">{g.title}</legend>
+            <div class="mt-2 space-y-1.5">
+              {g.opts.map((o) => (
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name={g.key} value={o.v} class="h-4 w-4 accent-[#1d1a17]" />{o.l}</label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <div>
+          <label for="max" class="text-sm font-semibold">Precio máximo: <span id="max-out">₡90 000</span></label>
+          <input id="max" name="max" type="range" min="5000" max="90000" step="5000" value="90000" class="mt-2 w-full accent-[#a8651e]" />
+        </div>
+        <button type="reset" class="text-sm underline">Limpiar filtros</button>
+      </form>
+    </aside>
+
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+        <button id="toggle-filters" class="btn-outline !py-2 lg:hidden" aria-controls="filters" aria-expanded="false"><Icon name="filter" class="h-4 w-4" />Filtros</button>
+        <p class="text-sm text-muted" aria-live="polite"><span id="count">{products.length}</span> productos</p>
+        <label class="flex items-center gap-2 text-sm">Ordenar
+          <select id="sort" class="field !w-auto !py-1.5">
+            <option value="top">Más vendidos</option>
+            <option value="new">Novedades</option>
+            <option value="asc">Precio: menor a mayor</option>
+            <option value="desc">Precio: mayor a menor</option>
+            <option value="az">Nombre A–Z</option>
+          </select>
+        </label>
+      </div>
+      <div id="grid" class="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3">
+        {products.map((p) => <ProductCard product={p} />)}
+      </div>
+      <p id="empty" class="hidden py-16 text-center text-muted">No hay perfumes con esos filtros. Prueba quitando alguno.</p>
+    </div>
+  </section>
+
+  <script>
+    const form = document.getElementById('filter-form') as HTMLFormElement;
+    const grid = document.getElementById('grid')!;
+    const cards = [...grid.querySelectorAll<HTMLElement>('[data-product]')];
+    const order = new Map(cards.map((c, i) => [c, i]));
+    const fmt = (n: number) => '₡' + new Intl.NumberFormat('es-CR').format(n).replace(/\u00a0/g, ' ');
+    const params = new URLSearchParams(location.search);
+    const fam = params.get('familia'); if (fam) form.querySelectorAll<HTMLInputElement>('input[name=family]').forEach((i) => (i.checked = i.value === fam));
+    const q0 = params.get('q'); if (q0) (form.q as HTMLInputElement).value = q0;
+    const apply = () => {
+      const fd = new FormData(form);
+      const sel = (k: string) => fd.getAll(k) as string[];
+      const q = String(fd.get('q') || '').toLowerCase().trim();
+      const max = Number(fd.get('max'));
+      document.getElementById('max-out')!.textContent = fmt(max);
+      let n = 0;
+      for (const c of cards) {
+        const d = c.dataset;
+        const ok = (!q || d.name!.includes(q))
+          && (!sel('gender').length || sel('gender').includes(d.gender!))
+          && (!sel('family').length || sel('family').includes(d.family!))
+          && (!sel('conc').length || sel('conc').includes(d.conc!))
+          && (!sel('house').length || sel('house').includes(d.house!))
+          && Number(d.price) <= max;
+        c.hidden = !ok; if (ok) n++;
+      }
+      document.getElementById('count')!.textContent = String(n);
+      document.getElementById('empty')!.classList.toggle('hidden', n > 0);
+    };
+    const sort = () => {
+      const v = (document.getElementById('sort') as HTMLSelectElement).value;
+      const s = [...cards].sort((a, b) => {
+        if (v === 'asc') return +a.dataset.price! - +b.dataset.price!;
+        if (v === 'desc') return +b.dataset.price! - +a.dataset.price!;
+        if (v === 'az') return a.dataset.name!.localeCompare(b.dataset.name!);
+        if (v === 'new') return +b.dataset.new! - +a.dataset.new! || order.get(a)! - order.get(b)!;
+        return +b.dataset.top! - +a.dataset.top! || order.get(a)! - order.get(b)!;
+      });
+      s.forEach((c) => grid.appendChild(c));
+    };
+    form.addEventListener('input', apply);
+    form.addEventListener('reset', () => setTimeout(apply));
+    document.getElementById('sort')!.addEventListener('change', sort);
+    const tf = document.getElementById('toggle-filters')!;
+    tf.addEventListener('click', () => { const f = document.getElementById('filters')!; f.classList.toggle('hidden'); tf.setAttribute('aria-expanded', String(!f.classList.contains('hidden'))); f.classList.add('mb-8'); });
+    sort(); apply();
+  </script>
+</Base>

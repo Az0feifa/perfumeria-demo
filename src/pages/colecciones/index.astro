@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import Bottle from '../../components/Bottle.astro';
+import { collections, products } from '../../data/store';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Base title="Colecciones" description="Colecciones de perfumes: dama, caballero, unisex, estuches de regalo, body mist, novedades, más vendidos y ofertas." breadcrumbs={[{ name: 'Colecciones', href: '/colecciones/' }]}>
+  <section class="container-x pt-10">
+    <h1 class="h-display text-5xl">Colecciones</h1>
+    <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3">
+      {collections.map((c) => {
+        const art = products.find((p) => p.collections.includes(c.slug))!;
+        const n = products.filter((p) => p.collections.includes(c.slug)).length;
+        return (
+          <a href={`${base}/colecciones/${c.slug}/`} class="group overflow-hidden rounded-2xl border border-line bg-white">
+            <Bottle colors={art.colors} shape={art.shape} class="aspect-[4/3] w-full transition duration-500 group-hover:scale-105" />
+            <div class="p-4"><h2 class="h-display text-2xl">{c.title}</h2><p class="text-sm text-muted">{c.blurb} · {n} productos</p></div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+</Base>

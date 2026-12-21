@@ -1,0 +1,13 @@
+# Demo: se permite rastrear, pero cada página lleva noindex para no indexar una tienda ficticia.
+User-agent: *
+Allow: /
+
+# Buscadores de IA (búsqueda y citas) permitidos
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+
+Sitemap: https://az0feifa.github.io/perfumeria-demo/sitemap-index.xml

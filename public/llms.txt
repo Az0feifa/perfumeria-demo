@@ -1,0 +1,10 @@
+# Velora Perfumería (demo)
+
+> Tienda de demostración con marca ficticia. Muestra cómo se vería una perfumería en línea en Costa Rica: catálogo con filtros, fichas con pirámide olfativa, carrito, checkout simulado, preguntas frecuentes y contacto.
+
+## Páginas
+- [Catálogo](https://az0feifa.github.io/perfumeria-demo/catalogo/): todos los perfumes con filtros por género, familia olfativa, concentración, casa y precio.
+- [Preguntas frecuentes](https://az0feifa.github.io/perfumeria-demo/preguntas-frecuentes/): pagos, envíos, cambios y concentraciones.
+- [Envíos](https://az0feifa.github.io/perfumeria-demo/envios/): costos y tiempos en Costa Rica.
+- [Mayoristas](https://az0feifa.github.io/perfumeria-demo/mayoristas/): condiciones para revendedores.
+- [Contacto](https://az0feifa.github.io/perfumeria-demo/contacto/): ubicación, horario y mapa.

@@ -1,0 +1,132 @@
+---
+import Base from '../../layouts/Base.astro';
+import Bottle from '../../components/Bottle.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
+import { products, fmt, genderLabel, minPrice, maxPrice, waLink, type Product } from '../../data/store';
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Product };
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const related = products.filter((x) => x.slug !== p.slug && (x.family === p.family || x.gender === p.gender)).slice(0, 4);
+const url = new URL(`${base}/producto/${p.slug}/`, Astro.site).href;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Product', name: p.name, sku: p.slug,
+  brand: { '@type': 'Brand', name: p.house }, category: `Perfumes ${genderLabel[p.gender]}`,
+  description: p.description, image: new URL(`${base}/og.svg`, Astro.site).href,
+  additionalProperty: [
+    { '@type': 'PropertyValue', name: 'Familia olfativa', value: p.family },
+    { '@type': 'PropertyValue', name: 'Concentración', value: p.concentration },
+  ],
+  offers: {
+    '@type': 'AggregateOffer', priceCurrency: 'CRC', lowPrice: minPrice(p), highPrice: maxPrice(p), offerCount: p.sizes.length,
+    availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url,
+  },
+};
+const s0 = p.sizes[0];
+const gc = p.gender === 'dama' ? 'dama' : p.gender === 'caballero' ? 'caballero' : 'unisex';
+---
+<Base title={`${p.name} ${p.concentration} de ${p.house}`} description={`${p.name} de ${p.house}: perfume ${p.family.toLowerCase()} ${genderLabel[p.gender].toLowerCase()} ${p.concentration}. ${p.description} Desde ${fmt(minPrice(p))}.`} breadcrumbs={[{ name: genderLabel[p.gender], href: `/colecciones/${gc}/` }, { name: p.name, href: `/producto/${p.slug}/` }]} jsonld={ld}>
+  <section class="container-x pt-8">
+    <nav aria-label="Ruta" class="text-xs text-muted"><a href={`${base}/`} class="hover:underline">Inicio</a> / <a href={`${base}/colecciones/${gc}/`} class="hover:underline">{genderLabel[p.gender]}</a> / {p.name}</nav>
+    <div class="mt-6 grid gap-10 md:grid-cols-2">
+      <div class="grid gap-3">
+        <div class="overflow-hidden rounded-2xl bg-sand"><Bottle colors={p.colors} shape={p.shape} label={`Frasco de ${p.name}`} class="aspect-square w-full" bg="#ece3d6" /></div>
+        <div class="grid grid-cols-3 gap-3" aria-hidden="true">
+          <Bottle colors={p.colors} shape={p.shape} class="aspect-square w-full rounded-xl" bg="#f4eee5" />
+          <Bottle colors={{ ...p.colors, glass: p.colors.liquid }} shape={p.shape} class="aspect-square w-full rounded-xl" bg="#e6dccc" />
+          <Bottle colors={p.colors} shape={p.shape} class="aspect-square w-full rounded-xl" bg="#d9ccb8" />
+        </div>
+      </div>
+
+      <div>
+        <p class="eyebrow">{p.house}</p>
+        <h1 class="h-display mt-2 text-5xl">{p.name}</h1>
+        <p class="mt-2 text-sm text-muted">{p.concentration} · {p.family} · {genderLabel[p.gender]}</p>
+        <p class="mt-5 text-2xl font-semibold"><span id="price">{fmt(s0.price)}</span> {s0.compareAt && <s id="compare" class="ml-2 text-lg font-normal text-muted">{fmt(s0.compareAt)}</s>}</p>
+        <p class="mt-1 text-xs text-muted">IVA incluido. Paga en cuotas con tarjetas BAC participantes.</p>
+
+        <fieldset class="mt-6">
+          <legend class="text-sm font-semibold">Tamaño</legend>
+          <div class="mt-2 flex flex-wrap gap-2">
+            {p.sizes.map((s, i) => (
+              <label class="cursor-pointer">
+                <input type="radio" name="size" value={s.ml} data-price={s.price} data-compare={s.compareAt ?? ''} class="peer sr-only" checked={i === 0} />
+                <span class="block rounded-full border border-line bg-white px-5 py-2 text-sm peer-checked:border-ink peer-checked:bg-ink peer-checked:text-ivory peer-focus-visible:outline-2 peer-focus-visible:outline-amber">{s.ml} ml</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <p class="mt-5 flex items-center gap-2 text-sm">
+          <span class={`h-2 w-2 rounded-full ${p.stock > 5 ? 'bg-green-600' : 'bg-amber'}`}></span>
+          {p.stock > 5 ? 'En stock, listo para enviar' : `Últimas ${p.stock} unidades`}
+        </p>
+
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+          <button id="add" class="btn-primary flex-1" data-base-item={JSON.stringify({ slug: p.slug, name: p.name, house: p.house, color: p.colors.liquid })}>Agregar al carrito</button>
+          <a href={waLink(`(Vi el producto ${p.name} en la demo.)`)} target="_blank" rel="noopener" class="btn-outline flex-1">Pedir por WhatsApp</a>
+        </div>
+
+        <ul class="mt-6 grid grid-cols-3 gap-3 text-xs text-muted">
+          <li class="flex flex-col items-center gap-1 rounded-xl border border-line bg-white p-3 text-center"><Icon name="shield" class="h-5 w-5 text-amber-dark" />Original y sellado</li>
+          <li class="flex flex-col items-center gap-1 rounded-xl border border-line bg-white p-3 text-center"><Icon name="truck" class="h-5 w-5 text-amber-dark" />Envío 24–72 h</li>
+          <li class="flex flex-col items-center gap-1 rounded-xl border border-line bg-white p-3 text-center"><Icon name="gift" class="h-5 w-5 text-amber-dark" />Empaque de regalo</li>
+        </ul>
+
+        <div class="mt-8 divide-y divide-line border-y border-line">
+          <details open class="group py-4">
+            <summary class="flex cursor-pointer list-none justify-between font-semibold">Descripción<span class="group-open:rotate-45 transition">+</span></summary>
+            <p class="mt-3 text-sm text-muted">{p.description} Ideal para: {p.occasion.toLowerCase()}.</p>
+          </details>
+          <details open class="group py-4">
+            <summary class="flex cursor-pointer list-none justify-between font-semibold">Pirámide olfativa<span class="group-open:rotate-45 transition">+</span></summary>
+            <dl class="mt-3 grid gap-2 text-sm">
+              <div class="flex gap-3"><dt class="w-28 shrink-0 text-muted">Salida</dt><dd>{p.notes.salida.join(', ')}</dd></div>
+              <div class="flex gap-3"><dt class="w-28 shrink-0 text-muted">Corazón</dt><dd>{p.notes.corazon.join(', ')}</dd></div>
+              <div class="flex gap-3"><dt class="w-28 shrink-0 text-muted">Fondo</dt><dd>{p.notes.fondo.join(', ')}</dd></div>
+            </dl>
+          </details>
+          <details class="group py-4">
+            <summary class="flex cursor-pointer list-none justify-between font-semibold">Envío y cambios<span class="group-open:rotate-45 transition">+</span></summary>
+            <p class="mt-3 text-sm text-muted">Envío gratis desde ₡50 000. Correos de Costa Rica (2 a 4 días hábiles) o mensajería GAM (24 a 48 h). Cambios en 8 días si el producto está sellado.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x mt-20" aria-labelledby="h-rel">
+    <h2 id="h-rel" class="h-display text-4xl">También te puede gustar</h2>
+    <div class="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">{related.map((r) => <ProductCard product={r} />)}</div>
+  </section>
+
+  <!-- Barra fija en móvil -->
+  <div class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ivory p-3 pr-24 md:hidden">
+    <button id="add-mobile" class="btn-primary w-full">Agregar · <span id="price-m">{fmt(s0.price)}</span></button>
+  </div>
+
+  <script>
+    import { addItem, toast, fmt } from '../../scripts/cart';
+    const btn = document.getElementById('add')!;
+    const baseItem = JSON.parse(btn.dataset.baseItem!);
+    const current = () => document.querySelector<HTMLInputElement>('input[name=size]:checked')!;
+    const update = () => {
+      const r = current();
+      document.getElementById('price')!.textContent = fmt(+r.dataset.price!);
+      document.getElementById('price-m')!.textContent = fmt(+r.dataset.price!);
+      const c = document.getElementById('compare');
+      if (c) { c.textContent = r.dataset.compare ? fmt(+r.dataset.compare) : ''; }
+    };
+    document.querySelectorAll('input[name=size]').forEach((i) => i.addEventListener('change', update));
+    const add = () => {
+      const r = current();
+      addItem({ ...baseItem, ml: +r.value, price: +r.dataset.price! });
+      toast(`${baseItem.name} ${r.value} ml se agregó al carrito`);
+      document.getElementById('cart-drawer')!.classList.remove('hidden');
+    };
+    btn.addEventListener('click', add);
+    document.getElementById('add-mobile')!.addEventListener('click', add);
+  </script>
+</Base>

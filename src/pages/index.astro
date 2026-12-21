@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Bottle from '../components/Bottle.astro';
+import Icon from '../components/Icon.astro';
+import { products, collections, store, faqs } from '../data/store';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const u = (p: string) => `${base}${p}`;
+const top = products.filter((p) => p.tags.includes('top')).slice(0, 4);
+const nuevos = products.filter((p) => p.tags.includes('nuevo')).slice(0, 4);
+const featuredCols = ['dama', 'caballero', 'unisex', 'estuches'].map((s) => collections.find((c) => c.slug === s)!);
+const colArt: Record<string, typeof products[number]> = {
+  dama: products[2], caballero: products[3], unisex: products[4], estuches: products[12],
+};
+const families = ['Floral', 'Amaderado', 'Ámbar', 'Cítrico', 'Fresco', 'Gourmand'];
+---
+<Base>
+  <!-- Hero -->
+  <section class="relative overflow-hidden bg-sand">
+    <div class="container-x grid items-center gap-10 py-14 md:grid-cols-2 md:py-24">
+      <div>
+        <p class="eyebrow">Perfumería original en Costa Rica</p>
+        <h1 class="h-display mt-4 text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">Encuentra el aroma que te define</h1>
+        <p class="mt-5 max-w-md text-lg text-muted">Más de 18 fragancias de dama, caballero y unisex. Paga con tarjeta, SINPE Móvil o transferencia y recíbelas en todo el país.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={u('/catalogo/')} class="btn-primary">Ver catálogo</a>
+          <a href={u('/colecciones/ofertas/')} class="btn-outline">Ofertas de temporada</a>
+        </div>
+        <ul class="mt-10 grid max-w-md grid-cols-3 gap-4 text-xs text-muted">
+          <li class="flex flex-col gap-1"><Icon name="shield" class="h-5 w-5 text-amber-dark" />100 % originales</li>
+          <li class="flex flex-col gap-1"><Icon name="truck" class="h-5 w-5 text-amber-dark" />Envíos a todo el país</li>
+          <li class="flex flex-col gap-1"><Icon name="card" class="h-5 w-5 text-amber-dark" />Tarjeta y SINPE</li>
+        </ul>
+      </div>
+      <div class="relative mx-auto grid w-full max-w-lg grid-cols-3 items-end gap-3" aria-hidden="true">
+        <Bottle colors={products[5].colors} shape="flask" class="w-full rounded-2xl" bg="#e9dfcf" />
+        <Bottle colors={products[4].colors} shape="square" class="w-full -translate-y-8 rounded-2xl shadow-xl" bg="#e3d6c2" />
+        <Bottle colors={products[2].colors} shape="round" class="w-full rounded-2xl" bg="#e9dfcf" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Colecciones -->
+  <section class="container-x py-16" aria-labelledby="h-col">
+    <div class="flex items-end justify-between gap-4">
+      <h2 id="h-col" class="h-display text-4xl">Compra por colección</h2>
+      <a href={u('/colecciones/')} class="hidden text-sm underline sm:inline">Ver todas</a>
+    </div>
+    <div class="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {featuredCols.map((c) => (
+        <a href={u(`/colecciones/${c.slug}/`)} class="group relative overflow-hidden rounded-2xl">
+          <Bottle colors={colArt[c.slug].colors} shape={colArt[c.slug].shape} class="aspect-[4/5] w-full transition duration-500 group-hover:scale-105" bg="#e7ddce" />
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4 text-white">
+            <p class="h-display text-2xl">{c.title}</p>
+            <p class="text-xs opacity-90">{c.blurb}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Más vendidos -->
+  <section class="container-x py-8" aria-labelledby="h-top">
+    <div class="flex items-end justify-between">
+      <h2 id="h-top" class="h-display text-4xl">Más vendidos</h2>
+      <a href={u('/colecciones/mas-vendidos/')} class="text-sm underline">Ver todos</a>
+    </div>
+    <div class="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
+      {top.map((p) => <ProductCard product={p} />)}
+    </div>
+  </section>
+
+  <!-- Familias olfativas -->
+  <section class="container-x py-16" aria-labelledby="h-fam">
+    <div class="rounded-3xl bg-ink px-6 py-12 text-ivory sm:px-12">
+      <p class="eyebrow !text-amber">Guía rápida</p>
+      <h2 id="h-fam" class="h-display mt-3 text-4xl">¿No sabes cuál elegir? Empieza por la familia olfativa</h2>
+      <ul class="mt-8 flex flex-wrap gap-3">
+        {families.map((f) => <li><a class="inline-block rounded-full border border-ivory/30 px-5 py-2.5 text-sm hover:bg-ivory hover:text-ink" href={u(`/catalogo/?familia=${encodeURIComponent(f)}`)}>{f}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Novedades -->
+  <section class="container-x py-8" aria-labelledby="h-new">
+    <div class="flex items-end justify-between">
+      <h2 id="h-new" class="h-display text-4xl">Recién llegados</h2>
+      <a href={u('/colecciones/novedades/')} class="text-sm underline">Ver novedades</a>
+    </div>
+    <div class="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
+      {nuevos.map((p) => <ProductCard product={p} />)}
+    </div>
+  </section>
+
+  <!-- Confianza -->
+  <section class="container-x py-16" aria-label="Por qué comprar en Velora">
+    <div class="grid gap-6 md:grid-cols-4">
+      {[
+        { i: 'shield', t: 'Originales y sellados', d: 'Revisa tu perfume al recibirlo. Si no es lo que pediste, te lo cambiamos.' },
+        { i: 'card', t: 'Paga como prefieras', d: 'Tarjeta en pasarela segura, SINPE Móvil, transferencia o cuotas BAC.' },
+        { i: 'truck', t: 'Envío gratis', d: `En compras desde ₡50 000. Correos de Costa Rica o mensajería GAM.` },
+        { i: 'gift', t: 'Listo para regalar', d: 'Bolsa y tarjeta de regalo en el checkout.' },
+      ].map((b) => (
+        <div class="rounded-2xl border border-line bg-white p-6">
+          <Icon name={b.i} class="h-7 w-7 text-amber-dark" />
+          <h3 class="mt-4 font-semibold">{b.t}</h3>
+          <p class="mt-1 text-sm text-muted">{b.d}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- FAQ corta + Mayoristas -->
+  <section class="container-x grid gap-10 py-8 lg:grid-cols-2">
+    <div>
+      <h2 class="h-display text-4xl">Preguntas frecuentes</h2>
+      <div class="prose-faq mt-6 divide-y divide-line border-y border-line">
+        {faqs.slice(0, 4).map((f) => (
+          <details class="group py-4">
+            <summary class="flex cursor-pointer list-none items-center justify-between font-medium">{f.q}<span class="ml-4 transition group-open:rotate-45 text-xl">+</span></summary>
+            <p class="mt-3 text-sm text-muted">{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <a href={u('/preguntas-frecuentes/')} class="mt-4 inline-block text-sm underline">Ver todas las preguntas</a>
+    </div>
+    <div class="flex flex-col justify-center rounded-3xl bg-sand p-8 sm:p-12">
+      <p class="eyebrow">Revendedores</p>
+      <h2 class="h-display mt-3 text-4xl">Precios especiales al por mayor</h2>
+      <p class="mt-3 text-muted">Desde 4 unidades en tu primera compra, combinando marcas. Pide la lista de precios y empieza a vender.</p>
+      <a href={u('/mayoristas/')} class="btn-primary mt-6 self-start">Quiero ser mayorista</a>
+    </div>
+  </section>
+</Base>

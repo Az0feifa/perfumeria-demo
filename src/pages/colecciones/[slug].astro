@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { collections, products } from '../../data/store';
+export function getStaticPaths() {
+  return collections.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+const { c } = Astro.props;
+const items = products.filter((p) => p.collections.includes(c.slug));
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.title, description: c.blurb,
+  mainEntity: { '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(`${base}/producto/${p.slug}/`, Astro.site).href, name: p.name })) } };
+---
+<Base title={`Perfumes ${c.title.toLowerCase()}`} description={`${c.blurb} ${items.length} perfumes originales con envío a todo Costa Rica.`} breadcrumbs={[{ name: 'Colecciones', href: '/colecciones/' }, { name: c.title, href: `/colecciones/${c.slug}/` }]} jsonld={ld}>
+  <section class="container-x pt-10">
+    <nav aria-label="Ruta" class="text-xs text-muted"><a href={`${base}/`} class="hover:underline">Inicio</a> / <a href={`${base}/colecciones/`} class="hover:underline">Colecciones</a> / {c.title}</nav>
+    <h1 class="h-display mt-3 text-5xl">{c.title}</h1>
+    <p class="mt-2 text-muted">{c.blurb} <span class="whitespace-nowrap">· {items.length} productos</span></p>
+    <div class="mt-6 flex flex-wrap gap-2">
+      {collections.map((o) => <a href={`${base}/colecciones/${o.slug}/`} class={`rounded-full border px-4 py-1.5 text-sm ${o.slug === c.slug ? 'border-ink bg-ink text-ivory' : 'border-line bg-white hover:border-ink'}`}>{o.title}</a>)}
+    </div>
+    <div class="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+      {items.map((p) => <ProductCard product={p} />)}
+    </div>
+  </section>
+</Base>
