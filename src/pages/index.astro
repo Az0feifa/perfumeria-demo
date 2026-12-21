@@ -18,23 +18,30 @@ const quiz = JSON.stringify(products.map((p) => ({ slug: p.slug, name: p.name, h
 ---
 <Base hero>
   <!-- Hero -->
-  <section data-hero class="relative h-[100svh] min-h-[640px] overflow-hidden bg-black text-alabaster">
-    <div data-parallax="0.35" class="absolute inset-0 will-change-transform">
-      <img class="hero-img h-full w-full object-cover object-[70%_50%] opacity-95" src={unsplash(photos.B5, 1800)} srcset={srcset(photos.B5)} sizes="100vw" alt="Frasco de perfume verde flotando sobre agua oscura" fetchpriority="high" />
+  <section data-hero class="relative grid min-h-[100svh] overflow-hidden bg-espresso text-alabaster lg:grid-cols-[1.05fr_1fr]">
+    <div class="relative order-1 h-[62svh] overflow-hidden lg:order-2 lg:h-auto">
+      <div data-parallax="0.18" class="absolute inset-0 will-change-transform">
+        <img class="hero-img h-full w-full object-cover" src={unsplash(photos.B14, 1600, 1800)} srcset={srcset(photos.B14, 1.1)} sizes="(min-width:1024px) 50vw, 100vw" alt="Frasco de perfume ámbar sobre seda" fetchpriority="high" />
+      </div>
+      <div class="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/10 to-black/30 lg:bg-gradient-to-r lg:from-espresso/40 lg:via-transparent lg:to-transparent"></div>
     </div>
-    <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/30 to-transparent"></div>
-    <div class="container-x relative flex h-full flex-col justify-end pb-20 sm:pb-24">
-      <h1 class="display max-w-4xl text-[clamp(3.2rem,9vw,8.5rem)] leading-[0.92]">
+    <div class="relative order-2 flex flex-col justify-end px-5 pb-16 pt-6 sm:px-8 lg:order-1 lg:px-12 lg:pb-20 lg:pt-40">
+      <h1 class="display text-[clamp(3.1rem,7.4vw,7.6rem)] leading-[0.94]">
         <span class="line-mask"><span style="--i:0">El aroma</span></span>
         <span class="line-mask"><span style="--i:1">que recuerdan</span></span>
         <span class="line-mask"><span style="--i:2">de ti</span></span>
       </h1>
-      <div class="fade-late mt-8 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-        <p class="max-w-md text-lg leading-relaxed text-alabaster/80">Fragancias originales y selladas, con asesoría por WhatsApp y envío a todo Costa Rica en 24 a 72 horas.</p>
-        <div class="flex flex-wrap gap-3">
+      <div class="fade-late mt-8 max-w-xl">
+        <p class="text-lg leading-relaxed text-alabaster/75">Fragancias originales y selladas, con asesoría por WhatsApp y envío a todo Costa Rica en 24 a 72 horas.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
           <a href={u('/catalogo/')} class="btn-light">Descubrir fragancias</a>
           <a href="#encuentra" class="btn-line-light">Encontrar mi aroma</a>
         </div>
+        <dl class="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-alabaster/15 pt-6 text-sm">
+          <div><dt class="text-alabaster/55">Envío</dt><dd class="mt-1">24 a 72 h</dd></div>
+          <div><dt class="text-alabaster/55">Pago</dt><dd class="mt-1">Tarjeta y SINPE</dd></div>
+          <div><dt class="text-alabaster/55">Cambios</dt><dd class="mt-1">8 días</dd></div>
+        </dl>
       </div>
     </div>
   </section>
@@ -56,7 +63,7 @@ const quiz = JSON.stringify(products.map((p) => ({ slug: p.slug, name: p.name, h
       {[
         { t: 'Para ella', d: 'Florales luminosos y gourmands que envuelven.', h: '/colecciones/dama/', img: photos.B14, c: 'md:col-span-5 md:row-span-2' },
         { t: 'Para él', d: 'Amaderados, frescos y ámbar con carácter.', h: '/colecciones/caballero/', img: photos.B9, c: 'md:col-span-4' },
-        { t: 'Para compartir', d: 'Aromas sin etiquetas.', h: '/colecciones/unisex/', img: photos.B5, c: 'md:col-span-3' },
+        { t: 'Para compartir', d: 'Aromas sin etiquetas.', h: '/colecciones/unisex/', img: photos.B10, c: 'md:col-span-3' },
         { t: 'Estuches de regalo', d: 'Sets listos para entregar, con bolsa incluida.', h: '/colecciones/estuches/', img: photos.B13, c: 'md:col-span-7' },
       ].map((c, i) => (
         <a href={u(c.h)} class={`group relative block aspect-[4/5] overflow-hidden md:aspect-auto ${c.c}`} data-reveal="clip" style={`--d:${i * 120}ms`}>
