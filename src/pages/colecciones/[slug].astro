@@ -1,26 +1,34 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { collections, products } from '../../data/store';
+import { collections, products, unsplash, photos } from '../../data/store';
 export function getStaticPaths() {
   return collections.map((c) => ({ params: { slug: c.slug }, props: { c } }));
 }
 const { c } = Astro.props;
 const items = products.filter((p) => p.collections.includes(c.slug));
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const banners: Record<string, string> = { dama: photos.B14, caballero: photos.B9, unisex: photos.B5, estuches: photos.B13, 'body-mist': photos.A19, novedades: photos.A17, 'mas-vendidos': photos.B17, ofertas: photos.B12, regalos: photos.B4 };
+const banner = banners[c.slug] ?? photos.B1;
 const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.title, description: c.blurb,
   mainEntity: { '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(`${base}/producto/${p.slug}/`, Astro.site).href, name: p.name })) } };
 ---
 <Base title={`Perfumes ${c.title.toLowerCase()}`} description={`${c.blurb} ${items.length} perfumes originales con envío a todo Costa Rica.`} breadcrumbs={[{ name: 'Colecciones', href: '/colecciones/' }, { name: c.title, href: `/colecciones/${c.slug}/` }]} jsonld={ld}>
+  <section class="relative h-[52vh] min-h-[380px] overflow-hidden bg-espresso text-alabaster">
+    <img src={unsplash(banner, 1800, 900)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-70" data-parallax="0.25" transition:name={`banner-${c.slug}`} />
+    <div class="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent"></div>
+    <div class="container-x relative flex h-full flex-col justify-end pb-12">
+      <nav aria-label="Ruta" class="text-[13px] text-alabaster/70"><a href={`${base}/`} class="link-u">Inicio</a> / <a href={`${base}/colecciones/`} class="link-u">Colecciones</a> / {c.title}</nav>
+      <h1 class="display mt-3 text-6xl sm:text-7xl">{c.title}</h1>
+      <p class="mt-3 text-alabaster/80">{c.blurb} {items.length} fragancias.</p>
+    </div>
+  </section>
   <section class="container-x pt-10">
-    <nav aria-label="Ruta" class="text-xs text-muted"><a href={`${base}/`} class="hover:underline">Inicio</a> / <a href={`${base}/colecciones/`} class="hover:underline">Colecciones</a> / {c.title}</nav>
-    <h1 class="h-display mt-3 text-5xl">{c.title}</h1>
-    <p class="mt-2 text-muted">{c.blurb} <span class="whitespace-nowrap">· {items.length} productos</span></p>
     <div class="mt-6 flex flex-wrap gap-2">
-      {collections.map((o) => <a href={`${base}/colecciones/${o.slug}/`} class={`rounded-full border px-4 py-1.5 text-sm ${o.slug === c.slug ? 'border-ink bg-ink text-ivory' : 'border-line bg-white hover:border-ink'}`}>{o.title}</a>)}
+      {collections.map((o) => <a href={`${base}/colecciones/${o.slug}/`} class={`rounded-full border px-4 py-1.5 text-sm ${o.slug === c.slug ? 'border-espresso bg-espresso text-alabaster' : 'border-mist hover:border-espresso'}`}>{o.title}</a>)}
     </div>
     <div class="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
-      {items.map((p) => <ProductCard product={p} />)}
+      {items.map((p) => <ProductCard product={p} vt />)}
     </div>
   </section>
 </Base>

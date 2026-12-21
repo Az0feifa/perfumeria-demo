@@ -1,34 +1,44 @@
 ---
-import Bottle from './Bottle.astro';
-import { fmt, minPrice, genderLabel, type Product } from '../data/store';
-interface Props { product: Product }
-const { product: x } = Astro.props;
+import { fmt, minPrice, genderLabel, unsplash, srcset, type Product } from '../data/store';
+interface Props { product: Product; vt?: boolean; eager?: boolean }
+const { product: x, vt = false, eager = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const s = x.sizes[0];
 const onSale = x.sizes.some((z) => z.compareAt);
-const addData = JSON.stringify({ slug: x.slug, name: x.name, house: x.house, ml: s.ml, price: s.price, color: x.colors.liquid });
+const addData = JSON.stringify({ slug: x.slug, name: x.name, house: x.house, ml: s.ml, price: s.price, img: x.img });
+const qv = JSON.stringify({ slug: x.slug, name: x.name, house: x.house, gender: genderLabel[x.gender], family: x.family, conc: x.concentration, desc: x.description, notes: x.notes, sizes: x.sizes, img: x.img });
 ---
-<article class="group relative flex flex-col"
+<article class="card group relative flex flex-col"
   data-product
   data-name={`${x.name} ${x.house} ${x.family}`.toLowerCase()}
   data-gender={x.gender} data-family={x.family} data-conc={x.concentration} data-house={x.house}
   data-price={minPrice(x)} data-new={x.tags.includes('nuevo') ? 1 : 0} data-top={x.tags.includes('top') ? 1 : 0}>
-  <a href={`${base}/producto/${x.slug}/`} class="relative block overflow-hidden rounded-xl bg-sand">
-    <Bottle colors={x.colors} shape={x.shape} label={`Frasco de ${x.name}`} class="aspect-[5/6] w-full transition duration-500 group-hover:scale-105" />
-    <div class="absolute left-3 top-3 flex flex-col gap-1">
-      {onSale && <span class="rounded-full bg-amber px-2.5 py-1 text-[11px] font-bold uppercase text-white">Oferta</span>}
-      {x.tags.includes('nuevo') && <span class="rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold uppercase text-ivory">Nuevo</span>}
+  <div class="card-media relative aspect-[4/5] overflow-hidden rounded-[2px] bg-porcelain">
+    <a href={`${base}/producto/${x.slug}/`} aria-label={x.name} class="block h-full w-full">
+      <img class="img-a absolute inset-0 h-full w-full object-cover" src={unsplash(x.img, 700, 875)} srcset={srcset(x.img, 1.25)} sizes="(min-width:1024px) 25vw, 50vw" alt={`Frasco de ${x.name}`} loading={eager ? 'eager' : 'lazy'} decoding="async" transition:name={vt ? `img-${x.slug}` : undefined} />
+      <img class="img-b absolute inset-0 h-full w-full object-cover" src={unsplash(x.img2, 700, 875)} alt="" loading="lazy" decoding="async" aria-hidden="true" />
+    </a>
+    <div class="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5 text-[12px] font-medium">
+      {onSale && <span class="rounded-full bg-oxblood px-3 py-1 text-alabaster">Oferta</span>}
+      {x.tags.includes('nuevo') && <span class="rounded-full bg-alabaster/90 px-3 py-1 text-espresso backdrop-blur">Nuevo</span>}
     </div>
-  </a>
-  <div class="mt-3 flex flex-1 flex-col">
-    <p class="text-xs uppercase tracking-wider text-muted">{x.house} · {genderLabel[x.gender]}</p>
-    <h3 class="mt-1 font-semibold leading-snug"><a href={`${base}/producto/${x.slug}/`} class="hover:underline">{x.name}</a></h3>
-    <p class="text-xs text-muted">{x.concentration} · {x.family} · {x.sizes.map((z) => `${z.ml} ml`).join(' / ')}</p>
-    <p class="mt-2 text-sm">
-      {x.sizes.length > 1 && <span class="text-muted">Desde </span>}
-      <span class="font-semibold">{fmt(minPrice(x))}</span>
-      {s.compareAt && <s class="ml-1 text-muted">{fmt(s.compareAt)}</s>}
+    <div class="card-actions absolute inset-x-3 bottom-3 flex gap-2">
+      <button class="flex-1 rounded-full bg-alabaster/95 px-3 py-2.5 text-[13px] font-medium text-espresso backdrop-blur transition hover:bg-espresso hover:text-alabaster" data-quickview={qv}>Vista rápida</button>
+      <button class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-espresso text-alabaster transition hover:bg-oxblood" data-add={addData} aria-label={`Agregar ${x.name} ${s.ml} ml al carrito`}>
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mt-4 flex items-start justify-between gap-3">
+    <div>
+      <p class="text-[13px] text-stone">{x.house}</p>
+      <h3 class="display mt-0.5 text-xl leading-tight"><a href={`${base}/producto/${x.slug}/`} class="link-u">{x.name}</a></h3>
+      <p class="mt-1 text-[13px] text-stone">{x.concentration}, {x.family.toLowerCase()}</p>
+    </div>
+    <p class="shrink-0 text-right text-[15px]">
+      {x.sizes.length > 1 && <span class="block text-[12px] text-stone">desde</span>}
+      <span class="font-medium">{fmt(minPrice(x))}</span>
+      {s.compareAt && <s class="block text-[12px] text-stone">{fmt(s.compareAt)}</s>}
     </p>
-    <button class="btn-outline mt-3 !py-2 text-xs" data-add={addData} aria-label={`Agregar ${x.name} ${s.ml} ml al carrito`}>Agregar · {s.ml} ml</button>
   </div>
 </article>

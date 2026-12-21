@@ -1,58 +1,72 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
-import Bottle from '../components/Bottle.astro';
-import Icon from '../components/Icon.astro';
-import { products, collections, store, faqs } from '../data/store';
+import { products, faqs, reviews, photos, unsplash, srcset, fmt, genderLabel } from '../data/store';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const u = (p: string) => `${base}${p}`;
-const top = products.filter((p) => p.tags.includes('top')).slice(0, 4);
-const nuevos = products.filter((p) => p.tags.includes('nuevo')).slice(0, 4);
-const featuredCols = ['dama', 'caballero', 'unisex', 'estuches'].map((s) => collections.find((c) => c.slug === s)!);
-const colArt: Record<string, typeof products[number]> = {
-  dama: products[2], caballero: products[3], unisex: products[4], estuches: products[12],
-};
-const families = ['Floral', 'Amaderado', 'Ámbar', 'Cítrico', 'Fresco', 'Gourmand'];
+const bySlug = (s: string) => products.find((p) => p.slug === s)!;
+const top = ['lumiere-de-cacao', 'noir-pacifico', 'ambar-sagrado', 'oud-nocturno'].map(bySlug);
+const nuevos = ['nube-de-azahar', 'vetiver-volcan', 'flor-de-cafe', 'mar-de-sal', 'citrico-tropical', 'rosa-imperial'].map(bySlug);
+const notes = ['bergamota de Calabria', 'jazmín sambac', 'vainilla de Madagascar', 'cedro del Atlas', 'flor de café', 'ámbar gris', 'rosa de Taif', 'oud', 'sal marina', 'haba tonka'];
+const look = [
+  { p: bySlug('citrico-tropical'), x: 34, y: 38 },
+  { p: bySlug('jardin-de-te'), x: 63, y: 30 },
+  { p: bySlug('vainilla-orquidea'), x: 72, y: 70 },
+];
+const qvData = (x: typeof products[number]) => JSON.stringify({ slug: x.slug, name: x.name, house: x.house, gender: genderLabel[x.gender], family: x.family, conc: x.concentration, desc: x.description, notes: x.notes, sizes: x.sizes, img: x.img });
+const quiz = JSON.stringify(products.map((p) => ({ slug: p.slug, name: p.name, house: p.house, family: p.family, gender: p.gender, conc: p.concentration, img: p.img, price: Math.min(...p.sizes.map((s) => s.price)), occasion: p.occasion })));
 ---
-<Base>
+<Base hero>
   <!-- Hero -->
-  <section class="relative overflow-hidden bg-sand">
-    <div class="container-x grid items-center gap-10 py-14 md:grid-cols-2 md:py-24">
-      <div>
-        <p class="eyebrow">Perfumería original en Costa Rica</p>
-        <h1 class="h-display mt-4 text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">Encuentra el aroma que te define</h1>
-        <p class="mt-5 max-w-md text-lg text-muted">18 fragancias de dama, caballero y unisex. Paga con tarjeta, SINPE Móvil o transferencia y recíbelas en todo el país.</p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href={u('/catalogo/')} class="btn-primary">Ver catálogo</a>
-          <a href={u('/colecciones/ofertas/')} class="btn-outline">Ofertas de temporada</a>
+  <section data-hero class="relative h-[100svh] min-h-[640px] overflow-hidden bg-black text-alabaster">
+    <div data-parallax="0.35" class="absolute inset-0 will-change-transform">
+      <img class="hero-img h-full w-full object-cover object-[60%_50%] opacity-90" src={unsplash(photos.B1, 1800)} srcset={srcset(photos.B1)} sizes="100vw" alt="Frasco de perfume de cristal sobre una superficie oscura" fetchpriority="high" />
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/30 to-transparent"></div>
+    <div class="container-x relative flex h-full flex-col justify-end pb-20 sm:pb-24">
+      <h1 class="display max-w-4xl text-[clamp(3.2rem,9vw,8.5rem)] leading-[0.92]">
+        <span class="line-mask"><span style="--i:0">El aroma</span></span>
+        <span class="line-mask"><span style="--i:1">que recuerdan</span></span>
+        <span class="line-mask"><span style="--i:2">de ti</span></span>
+      </h1>
+      <div class="fade-late mt-8 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+        <p class="max-w-md text-lg leading-relaxed text-alabaster/80">Fragancias originales y selladas, con asesoría por WhatsApp y envío a todo Costa Rica en 24 a 72 horas.</p>
+        <div class="flex flex-wrap gap-3">
+          <a href={u('/catalogo/')} class="btn-light">Descubrir fragancias</a>
+          <a href="#encuentra" class="btn-line-light">Encontrar mi aroma</a>
         </div>
-        <ul class="mt-10 grid max-w-md grid-cols-3 gap-4 text-xs text-muted">
-          <li class="flex flex-col gap-1"><Icon name="shield" class="h-5 w-5 text-amber-dark" />100 % originales</li>
-          <li class="flex flex-col gap-1"><Icon name="truck" class="h-5 w-5 text-amber-dark" />Envíos a todo el país</li>
-          <li class="flex flex-col gap-1"><Icon name="card" class="h-5 w-5 text-amber-dark" />Tarjeta y SINPE</li>
-        </ul>
-      </div>
-      <div class="relative mx-auto grid w-full max-w-lg grid-cols-3 items-end gap-3" aria-hidden="true">
-        <Bottle colors={products[5].colors} shape="flask" class="w-full rounded-2xl" bg="#e9dfcf" />
-        <Bottle colors={products[4].colors} shape="square" class="w-full -translate-y-8 rounded-2xl shadow-xl" bg="#e3d6c2" />
-        <Bottle colors={products[2].colors} shape="round" class="w-full rounded-2xl" bg="#e9dfcf" />
       </div>
     </div>
   </section>
 
-  <!-- Colecciones -->
-  <section class="container-x py-16" aria-labelledby="h-col">
-    <div class="flex items-end justify-between gap-4">
-      <h2 id="h-col" class="h-display text-4xl">Compra por colección</h2>
-      <a href={u('/colecciones/')} class="hidden text-sm underline sm:inline">Ver todas</a>
+  <!-- Cinta de notas -->
+  <div class="overflow-hidden border-b border-mist py-6" aria-label="Notas de nuestras fragancias">
+    <div class="marquee display gap-12 whitespace-nowrap pl-12 text-3xl italic text-espresso/70 sm:text-4xl">
+      {[...notes, ...notes].map((n) => <span class="flex items-center gap-12">{n}<span class="h-1.5 w-1.5 rounded-full bg-champagne" aria-hidden="true"></span></span>)}
     </div>
-    <div class="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-      {featuredCols.map((c) => (
-        <a href={u(`/colecciones/${c.slug}/`)} class="group relative overflow-hidden rounded-2xl">
-          <Bottle colors={colArt[c.slug].colors} shape={colArt[c.slug].shape} class="aspect-[4/5] w-full transition duration-500 group-hover:scale-105" bg="#e7ddce" />
-          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4 text-white">
-            <p class="h-display text-2xl">{c.title}</p>
-            <p class="text-xs opacity-90">{c.blurb}</p>
+  </div>
+
+  <!-- Colecciones editoriales -->
+  <section class="container-x pt-24" aria-labelledby="h-col">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <h2 id="h-col" data-reveal class="display text-5xl sm:text-6xl">Elige por carácter</h2>
+      <a href={u('/colecciones/')} data-reveal class="link-u self-start text-[15px] sm:self-auto">Todas las colecciones</a>
+    </div>
+    <div class="mt-12 grid gap-4 md:grid-cols-12 md:grid-rows-2 md:[height:min(86vh,860px)]">
+      {[
+        { t: 'Para ella', d: 'Florales luminosos y gourmands que envuelven.', h: '/colecciones/dama/', img: photos.B14, c: 'md:col-span-5 md:row-span-2' },
+        { t: 'Para él', d: 'Amaderados, frescos y ámbar con carácter.', h: '/colecciones/caballero/', img: photos.B9, c: 'md:col-span-4' },
+        { t: 'Para compartir', d: 'Aromas sin etiquetas.', h: '/colecciones/unisex/', img: photos.B5, c: 'md:col-span-3' },
+        { t: 'Estuches de regalo', d: 'Sets listos para entregar, con bolsa incluida.', h: '/colecciones/estuches/', img: photos.B13, c: 'md:col-span-7' },
+      ].map((c, i) => (
+        <a href={u(c.h)} class={`group relative block aspect-[4/5] overflow-hidden md:aspect-auto ${c.c}`} data-reveal="clip" style={`--d:${i * 120}ms`}>
+          <img src={unsplash(c.img, 1100)} srcset={srcset(c.img)} sizes="(min-width:768px) 50vw, 100vw" alt="" loading="lazy" class="h-full w-full object-cover transition duration-[1600ms] ease-[var(--ease-silk)] group-hover:scale-[1.06]" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-transparent"></div>
+          <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-alabaster sm:p-8">
+            <div><h3 class="display text-4xl sm:text-5xl">{c.t}</h3><p class="mt-2 max-w-xs text-alabaster/80">{c.d}</p></div>
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-alabaster/60 transition duration-500 group-hover:rotate-[-45deg] group-hover:bg-alabaster group-hover:text-espresso" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
           </div>
         </a>
       ))}
@@ -60,75 +74,181 @@ const families = ['Floral', 'Amaderado', 'Ámbar', 'Cítrico', 'Fresco', 'Gourma
   </section>
 
   <!-- Más vendidos -->
-  <section class="container-x py-8" aria-labelledby="h-top">
-    <div class="flex items-end justify-between">
-      <h2 id="h-top" class="h-display text-4xl">Más vendidos</h2>
-      <a href={u('/colecciones/mas-vendidos/')} class="text-sm underline">Ver todos</a>
+  <section class="container-x pt-28" aria-labelledby="h-top">
+    <div class="flex items-end justify-between gap-4">
+      <h2 id="h-top" data-reveal class="display text-5xl sm:text-6xl">Los que más se llevan</h2>
+      <a href={u('/colecciones/mas-vendidos/')} data-reveal class="link-u hidden text-[15px] sm:inline">Ver los más vendidos</a>
     </div>
-    <div class="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
-      {top.map((p) => <ProductCard product={p} />)}
-    </div>
-  </section>
-
-  <!-- Familias olfativas -->
-  <section class="container-x py-16" aria-labelledby="h-fam">
-    <div class="rounded-3xl bg-ink px-6 py-12 text-ivory sm:px-12">
-      <p class="eyebrow !text-amber">Guía rápida</p>
-      <h2 id="h-fam" class="h-display mt-3 text-4xl">¿No sabes cuál elegir? Empieza por la familia olfativa</h2>
-      <ul class="mt-8 flex flex-wrap gap-3">
-        {families.map((f) => <li><a class="inline-block rounded-full border border-ivory/30 px-5 py-2.5 text-sm hover:bg-ivory hover:text-ink" href={u(`/catalogo/?familia=${encodeURIComponent(f)}`)}>{f}</a></li>)}
-      </ul>
+    <div class="mt-12 grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4 lg:gap-x-6">
+      {top.map((p, i) => <div data-reveal style={`--d:${i * 90}ms`}><ProductCard product={p} vt /></div>)}
     </div>
   </section>
 
-  <!-- Novedades -->
-  <section class="container-x py-8" aria-labelledby="h-new">
-    <div class="flex items-end justify-between">
-      <h2 id="h-new" class="h-display text-4xl">Recién llegados</h2>
-      <a href={u('/colecciones/novedades/')} class="text-sm underline">Ver novedades</a>
-    </div>
-    <div class="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
-      {nuevos.map((p) => <ProductCard product={p} />)}
+  <!-- Lookbook -->
+  <section class="pt-28" aria-labelledby="h-look">
+    <div class="container-x grid items-center gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <div data-reveal>
+        <h2 id="h-look" class="display text-5xl sm:text-6xl">Ritual de mañana</h2>
+        <p class="mt-6 max-w-md text-lg leading-relaxed text-espresso/75">Tres aromas ligeros para el calor de Costa Rica. Toca cada punto de la foto para ver el perfume y agregarlo sin salir de aquí.</p>
+        <ul class="mt-8 divide-y divide-mist border-y border-mist">
+          {look.map(({ p }) => (
+            <li><button class="flex w-full items-center justify-between gap-4 py-4 text-left" data-quickview={qvData(p)}><span><span class="display text-2xl">{p.name}</span><span class="block text-sm text-stone">{p.house}</span></span><span>{fmt(Math.min(...p.sizes.map((s) => s.price)))}</span></button></li>
+          ))}
+        </ul>
+      </div>
+      <div class="relative aspect-[4/3] overflow-hidden" data-reveal="clip">
+        <img src={unsplash(photos.A5, 1400, 1050)} srcset={srcset(photos.A5, 0.75)} sizes="(min-width:1024px) 60vw, 100vw" alt="Frascos de perfume y cremas sobre una superficie amarilla a pleno sol" loading="lazy" class="h-full w-full object-cover" />
+        {look.map(({ p, x, y }) => (
+          <button class="hotspot absolute grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-alabaster text-espresso shadow-lg transition hover:scale-110" style={`left:${x}%;top:${y}%`} data-quickview={qvData(p)} aria-label={`Ver ${p.name}`}>
+            <span class="h-2 w-2 rounded-full bg-oxblood"></span>
+          </button>
+        ))}
+      </div>
     </div>
   </section>
 
-  <!-- Confianza -->
-  <section class="container-x py-16" aria-label="Por qué comprar en Velora">
-    <div class="grid gap-6 md:grid-cols-4">
-      {[
-        { i: 'shield', t: 'Originales y sellados', d: 'Revisa tu perfume al recibirlo. Si no es lo que pediste, te lo cambiamos.' },
-        { i: 'card', t: 'Paga como prefieras', d: 'Tarjeta en pasarela segura, SINPE Móvil, transferencia o cuotas BAC.' },
-        { i: 'truck', t: 'Envío gratis', d: `En compras desde ₡50 000. Correos de Costa Rica o mensajería GAM.` },
-        { i: 'gift', t: 'Listo para regalar', d: 'Bolsa y tarjeta de regalo en el checkout.' },
-      ].map((b) => (
-        <div class="rounded-2xl border border-line bg-white p-6">
-          <Icon name={b.i} class="h-7 w-7 text-amber-dark" />
-          <h3 class="mt-4 font-semibold">{b.t}</h3>
-          <p class="mt-1 text-sm text-muted">{b.d}</p>
+  <!-- Encuentra tu aroma -->
+  <section id="encuentra" class="relative mt-28 overflow-hidden bg-espresso text-alabaster" aria-labelledby="h-quiz">
+    <img src={unsplash(photos.A22, 1600)} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-25" data-parallax="-0.06" />
+    <div class="container-x relative grid gap-12 py-24 lg:grid-cols-2 lg:py-32">
+      <div data-reveal>
+        <h2 id="h-quiz" class="display text-5xl sm:text-6xl">Encuentra tu aroma en tres preguntas</h2>
+        <p class="mt-6 max-w-md text-lg text-alabaster/75">Sin saber de notas ni de familias. Te sugerimos dos perfumes y, si quieres, te asesoramos por WhatsApp.</p>
+      </div>
+      <form id="quiz" class="rounded-[28px] bg-alabaster/[0.06] p-6 ring-1 ring-alabaster/15 backdrop-blur-md sm:p-10" data-items={quiz}>
+        {[
+          { k: 'g', q: '¿Para quién es?', o: [['dama', 'Para ella'], ['caballero', 'Para él'], ['unisex', 'Para compartir']] },
+          { k: 'm', q: '¿Cuándo lo usarías más?', o: [['dia', 'De día'], ['noche', 'De noche'], ['regalo', 'Es un regalo']] },
+          { k: 'f', q: '¿Qué te atrae más?', o: [['Floral', 'Flores'], ['Gourmand', 'Algo dulce'], ['Fresco', 'Frescura'], ['Amaderado', 'Maderas'], ['Ámbar', 'Especias y ámbar'], ['Cítrico', 'Cítricos']] },
+        ].map((s, i) => (
+          <fieldset class="quiz-step" data-step={i} hidden={i > 0}>
+            <legend class="text-sm text-alabaster/60">Pregunta {i + 1} de 3</legend>
+            <p class="display mt-2 text-3xl sm:text-4xl">{s.q}</p>
+            <div class="mt-6 flex flex-wrap gap-2.5">
+              {s.o.map(([v, l]) => (
+                <label class="cursor-pointer">
+                  <input type="radio" name={s.k} value={v} class="peer sr-only" />
+                  <span class="block rounded-full border border-alabaster/35 px-5 py-3 transition peer-checked:border-alabaster peer-checked:bg-alabaster peer-checked:text-espresso peer-focus-visible:outline-2 peer-focus-visible:outline-champagne hover:border-alabaster">{l}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <div id="quiz-result" hidden>
+          <p class="text-sm text-alabaster/60">Te recomendamos</p>
+          <div id="quiz-cards" class="mt-4 grid gap-4 sm:grid-cols-2"></div>
+          <button type="button" id="quiz-reset" class="mt-6 text-sm underline underline-offset-4">Empezar de nuevo</button>
         </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- El oficio -->
+  <section class="container-x grid items-center gap-12 pt-28 lg:grid-cols-2 lg:gap-20" aria-labelledby="h-of">
+    <div class="relative aspect-[4/5] overflow-hidden" data-reveal="clip">
+      <img src={unsplash(photos.A17, 1000, 1250)} srcset={srcset(photos.A17, 1.25)} sizes="(min-width:1024px) 50vw, 100vw" alt="Gota de esencia cayendo sobre frascos de vidrio" loading="lazy" class="h-full w-full object-cover" data-parallax="-0.04" />
+    </div>
+    <div>
+      <h2 id="h-of" data-reveal class="display text-5xl sm:text-6xl">Comprar perfume en línea, sin dudas</h2>
+      <dl class="mt-10 space-y-8">
+        {[
+          ['Originales y sellados', 'Revisas tu perfume al recibirlo, antes de firmar la entrega. Si no es lo que pediste, te lo cambiamos.'],
+          ['Pagas como prefieras', 'Tarjeta en pasarela segura, SINPE Móvil, transferencia o cuotas con tarjetas BAC participantes.'],
+          ['Llega rápido', 'Mensajería en la GAM en 24 a 48 horas y Correos de Costa Rica al resto del país. Gratis desde ₡50 000.'],
+        ].map(([t, d], i) => (
+          <div data-reveal style={`--d:${i * 100}ms`} class="grid gap-2 border-t border-mist pt-6 sm:grid-cols-[200px_1fr]">
+            <dt class="display text-2xl">{t}</dt><dd class="leading-relaxed text-espresso/75">{d}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- Recién llegados: carrusel -->
+  <section class="pt-28" aria-labelledby="h-new">
+    <div class="container-x flex items-end justify-between gap-4">
+      <h2 id="h-new" data-reveal class="display text-5xl sm:text-6xl">Recién llegados</h2>
+      <div class="hidden gap-2 sm:flex">
+        <button class="grid h-12 w-12 place-items-center rounded-full border border-espresso/30 transition hover:bg-espresso hover:text-alabaster" data-scroll="-1" aria-label="Anteriores"><svg viewBox="0 0 24 24" class="h-5 w-5 rotate-180" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button class="grid h-12 w-12 place-items-center rounded-full border border-espresso/30 transition hover:bg-espresso hover:text-alabaster" data-scroll="1" aria-label="Siguientes"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div id="rail" class="mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pb-4 [scrollbar-width:none] sm:px-8 lg:gap-6 lg:px-12">
+      {nuevos.map((p) => <div class="w-[72%] shrink-0 snap-start sm:w-[42%] lg:w-[23%]"><ProductCard product={p} vt /></div>)}
+    </div>
+  </section>
+
+  <!-- Reseñas -->
+  <section class="container-x pt-28" aria-labelledby="h-rev">
+    <h2 id="h-rev" data-reveal class="display text-5xl sm:text-6xl">Lo que dicen al recibirlo</h2>
+    <p data-reveal class="mt-3 text-sm text-stone">Reseñas de ejemplo para la demostración.</p>
+    <div class="mt-12 grid gap-10 md:grid-cols-3">
+      {reviews.map((r, i) => (
+        <figure data-reveal style={`--d:${i * 110}ms`} class="border-t border-espresso pt-8">
+          <p class="text-oxblood" aria-label="5 de 5 estrellas">★★★★★</p>
+          <blockquote class="display mt-5 text-2xl leading-snug">“{r.text}”</blockquote>
+          <figcaption class="mt-6 text-sm text-stone">{r.name}, {r.place}. Compró {r.product}.</figcaption>
+        </figure>
       ))}
     </div>
   </section>
 
-  <!-- FAQ corta + Mayoristas -->
-  <section class="container-x grid gap-10 py-8 lg:grid-cols-2">
+  <!-- Mayoristas + FAQ -->
+  <section class="container-x grid gap-16 pt-28 lg:grid-cols-2" aria-label="Mayoristas y preguntas frecuentes">
+    <div data-reveal="clip" class="relative flex min-h-[460px] flex-col justify-end overflow-hidden bg-oxblood p-8 text-alabaster sm:p-12">
+      <img src={unsplash(photos.B10, 900)} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity" />
+      <div class="relative">
+        <h2 class="display text-5xl">¿Revendes perfumes?</h2>
+        <p class="mt-4 max-w-md text-alabaster/85">Precio de mayorista desde 4 unidades en tu primera compra, combinando marcas. Después compras la cantidad que quieras.</p>
+        <a href={u('/mayoristas/')} class="btn-light mt-8">Pedir la lista de precios</a>
+      </div>
+    </div>
     <div>
-      <h2 class="h-display text-4xl">Preguntas frecuentes</h2>
-      <div class="prose-faq mt-6 divide-y divide-line border-y border-line">
-        {faqs.slice(0, 4).map((f) => (
-          <details class="group py-4">
-            <summary class="flex cursor-pointer list-none items-center justify-between font-medium">{f.q}<span class="ml-4 transition group-open:rotate-45 text-xl">+</span></summary>
-            <p class="mt-3 text-sm text-muted">{f.a}</p>
+      <h2 data-reveal class="display text-5xl">Preguntas frecuentes</h2>
+      <div class="mt-8 divide-y divide-mist border-y border-mist">
+        {faqs.slice(0, 5).map((f) => (
+          <details class="group py-5">
+            <summary class="flex cursor-pointer items-center justify-between gap-6 text-lg">{f.q}<span class="plus text-2xl font-light transition duration-500">+</span></summary>
+            <p class="mt-3 leading-relaxed text-espresso/75">{f.a}</p>
           </details>
         ))}
       </div>
-      <a href={u('/preguntas-frecuentes/')} class="mt-4 inline-block text-sm underline">Ver todas las preguntas</a>
-    </div>
-    <div class="flex flex-col justify-center rounded-3xl bg-sand p-8 sm:p-12">
-      <p class="eyebrow">Revendedores</p>
-      <h2 class="h-display mt-3 text-4xl">Precios especiales al por mayor</h2>
-      <p class="mt-3 text-muted">Desde 4 unidades en tu primera compra, combinando marcas. Pide la lista de precios y empieza a vender.</p>
-      <a href={u('/mayoristas/')} class="btn-primary mt-6 self-start">Quiero ser mayorista</a>
+      <a href={u('/preguntas-frecuentes/')} class="link-u mt-6 inline-block text-[15px]">Ver todas las preguntas</a>
     </div>
   </section>
+
+  <script>
+    import { fmt, thumb } from '../scripts/cart';
+    document.addEventListener('astro:page-load', () => {
+      const rail = document.getElementById('rail');
+      document.querySelectorAll<HTMLElement>('[data-scroll]').forEach((b) => b.addEventListener('click', () => rail?.scrollBy({ left: Number(b.dataset.scroll) * rail.clientWidth * 0.8 })));
+      const form = document.getElementById('quiz') as HTMLFormElement | null;
+      if (!form) return;
+      const items = JSON.parse(form.dataset.items!);
+      const steps = [...form.querySelectorAll<HTMLFieldSetElement>('.quiz-step')];
+      const base = document.body.dataset.base || '';
+      const show = (i: number) => steps.forEach((s, j) => (s.hidden = j !== i));
+      form.addEventListener('change', (e) => {
+        const fs = (e.target as HTMLElement).closest<HTMLFieldSetElement>('.quiz-step')!;
+        const i = Number(fs.dataset.step);
+        setTimeout(() => {
+          if (i < steps.length - 1) return show(i + 1);
+          const fd = new FormData(form);
+          const g = fd.get('g'), m = fd.get('m'), f = fd.get('f');
+          const score = (p: any) => (p.gender === g ? 3 : p.gender === 'unisex' ? 1.5 : 0) + (p.family === f ? 3 : 0)
+            + (m === 'noche' && /noche|evento/i.test(p.occasion) ? 1.5 : 0) + (m === 'dia' && /día|diario|oficina/i.test(p.occasion) ? 1.5 : 0)
+            + (m === 'regalo' && (p.conc === 'Estuche' || /regalo/i.test(p.occasion)) ? 2 : 0);
+          const best = [...items].sort((a, b) => score(b) - score(a)).slice(0, 2);
+          document.getElementById('quiz-cards')!.innerHTML = best.map((p: any) => `
+            <a href="${base}/producto/${p.slug}/" class="group flex gap-4 rounded-2xl bg-alabaster p-3 text-espresso">
+              <img src="${thumb(p.img, 240)}" alt="" class="h-28 w-[88px] shrink-0 object-cover">
+              <span class="flex flex-col"><span class="text-xs text-stone">${p.house}</span><span class="font-display text-xl leading-tight">${p.name}</span><span class="mt-1 text-sm text-stone">${p.family}, ${p.conc}</span><span class="mt-auto text-sm">desde ${fmt(p.price)}</span></span>
+            </a>`).join('');
+          steps.forEach((s) => (s.hidden = true));
+          document.getElementById('quiz-result')!.hidden = false;
+        }, 280);
+      });
+      document.getElementById('quiz-reset')!.addEventListener('click', () => { form.reset(); document.getElementById('quiz-result')!.hidden = true; show(0); });
+    });
+  </script>
 </Base>

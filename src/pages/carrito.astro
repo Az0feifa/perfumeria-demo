@@ -4,28 +4,31 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Base title="Carrito" description="Revisa los perfumes de tu carrito antes de pagar.">
   <section class="container-x max-w-4xl pt-10">
-    <h1 class="h-display text-5xl">Carrito</h1>
+    <h1 class="display text-5xl">Carrito</h1>
     <div class="mt-8 grid gap-10 md:grid-cols-[1fr_300px]">
-      <ul id="items" class="divide-y divide-line border-y border-line"></ul>
-      <aside class="h-fit rounded-2xl border border-line bg-white p-6">
+      <ul id="items" class="divide-y divide-mist border-y border-mist"></ul>
+      <aside class="h-fit rounded-2xl border border-mist bg-white p-6">
         <div class="flex justify-between font-semibold"><span>Subtotal</span><span id="sub">₡0</span></div>
-        <p class="mt-1 text-xs text-muted">El envío se calcula en el siguiente paso.</p>
+        <p class="mt-1 text-xs text-stone">El envío se calcula en el siguiente paso.</p>
         <label class="mt-4 block text-sm">Nota para el pedido (opcional)<textarea class="field mt-1" rows="2" placeholder="Ej.: es para regalo"></textarea></label>
-        <a href={`${base}/checkout/`} id="go" class="btn-primary mt-4 w-full">Ir a pagar</a>
+        <a href={`${base}/checkout/`} id="go" class="btn-solid mt-4 w-full">Ir a pagar</a>
         <a href={`${base}/catalogo/`} class="mt-3 block text-center text-sm underline">Seguir comprando</a>
       </aside>
     </div>
   </section>
   <script>
     import { getCart, itemRow, subtotal, fmt } from '../scripts/cart';
+    document.addEventListener('astro:page-load', () => {
+    if (!document.getElementById('items')) return;
     const base = document.body.dataset.base || '';
     const render = () => {
       const c = getCart();
-      document.getElementById('items')!.innerHTML = c.length ? c.map((i) => itemRow(i, base)).join('') : `<li class="py-12 text-center text-muted">Tu carrito está vacío. <a class="underline" href="${base}/catalogo/">Ver catálogo</a></li>`;
+      document.getElementById('items')!.innerHTML = c.length ? c.map((i) => itemRow(i, base)).join('') : `<li class="py-12 text-center text-stone">Tu carrito está vacío. <a class="underline" href="${base}/catalogo/">Ver catálogo</a></li>`;
       document.getElementById('sub')!.textContent = fmt(subtotal(c));
       document.getElementById('go')!.classList.toggle('pointer-events-none', !c.length);
       document.getElementById('go')!.classList.toggle('opacity-40', !c.length);
     };
-    document.addEventListener('cart:change', render); render();
+    document.addEventListener('cart:change', () => { if (document.getElementById('items')) render(); }); render();
+      });
   </script>
 </Base>

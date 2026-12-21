@@ -1,60 +1,40 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import Icon from '../components/Icon.astro';
-import { store, waLink, collections } from '../data/store';
+import { store, waLink, products, unsplash, photos } from '../data/store';
 
 interface Props {
   title?: string;
   description?: string;
-  image?: string;
   jsonld?: Record<string, unknown> | Record<string, unknown>[];
   breadcrumbs?: { name: string; href: string }[];
+  hero?: boolean;
 }
-const { title, description = store.description, jsonld, breadcrumbs } = Astro.props;
+const { title, description = store.description, jsonld, breadcrumbs, hero = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const u = (p: string) => `${base}${p}`;
 const fullTitle = title ? `${title} | ${store.name}` : `${store.name} · ${store.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL(`${base}/og.svg`, Astro.site).href;
+const ogImage = unsplash(photos.B14, 1200, 630);
 
 const siteLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: store.name,
-    url: new URL(`${base}/`, Astro.site).href,
-    logo: new URL(`${base}/favicon.svg`, Astro.site).href,
-    email: store.email,
-    sameAs: [],
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: store.name,
-    url: new URL(`${base}/`, Astro.site).href,
-    inLanguage: 'es-CR',
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: new URL(`${base}/catalogo/?q={search_term_string}`, Astro.site).href.replace('%7B', '{').replace('%7D', '}'),
-      'query-input': 'required name=search_term_string',
-    },
-  },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: store.name, url: new URL(`${base}/`, Astro.site).href, logo: new URL(`${base}/favicon.svg`, Astro.site).href, email: store.email },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: store.name, url: new URL(`${base}/`, Astro.site).href, inLanguage: 'es-CR',
+    potentialAction: { '@type': 'SearchAction', target: `${new URL(`${base}/catalogo/`, Astro.site).href}?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
 ];
 const crumbLd = breadcrumbs && {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [{ name: 'Inicio', href: '/' }, ...breadcrumbs].map((c, i) => ({
-    '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(u(c.href), Astro.site).href,
-  })),
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'Inicio', href: '/' }, ...breadcrumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(u(c.href), Astro.site).href })),
 };
 const allLd = [...siteLd, ...(crumbLd ? [crumbLd] : []), ...(jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [])];
 
+const byGender = (g: string) => products.filter((p) => p.gender === g && p.concentration !== 'Estuche').slice(0, 4);
+const families = ['Floral', 'Amaderado', 'Ámbar', 'Cítrico', 'Fresco', 'Gourmand'];
 const nav = [
-  { name: 'Catálogo', href: '/catalogo/' },
   { name: 'Dama', href: '/colecciones/dama/' },
   { name: 'Caballero', href: '/colecciones/caballero/' },
-  { name: 'Unisex', href: '/colecciones/unisex/' },
-  { name: 'Estuches', href: '/colecciones/estuches/' },
+  { name: 'Regalos', href: '/colecciones/regalos/' },
   { name: 'Ofertas', href: '/colecciones/ofertas/' },
   { name: 'Mayoristas', href: '/mayoristas/' },
 ];
@@ -71,7 +51,8 @@ const nav = [
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={u('/sitemap-index.xml')} />
-    <meta name="theme-color" content="#1d1a17" />
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+    <meta name="theme-color" content="#231a15" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CR" />
     <meta property="og:site_name" content={store.name} />
@@ -81,137 +62,174 @@ const nav = [
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     {allLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+    <ClientRouter />
   </head>
-  <body class="min-h-screen flex flex-col" data-base={base}>
-    <a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">Saltar al contenido</a>
+  <body class="min-h-screen" data-base={base}>
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-alabaster focus:px-4 focus:py-2">Saltar al contenido</a>
 
-    <div class="bg-ink text-ivory text-[13px]">
-      <div class="container-x flex items-center justify-center gap-2 py-2 text-center">
-        <span class="rounded bg-amber px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">Demo</span>
-        <span>Tienda de demostración con marca ficticia · Envío gratis desde ₡{(store.freeShippingFrom / 1000).toFixed(0)} 000</span>
+    <header id="site-header" data-solid={hero ? 'false' : 'true'} class="group/h fixed inset-x-0 top-0 z-40 transition-colors duration-500 data-[solid=true]:bg-alabaster/95 data-[solid=true]:shadow-[0_1px_0_var(--color-mist)] data-[solid=true]:backdrop-blur data-[solid=false]:text-alabaster">
+      <div class="bg-oxblood-deep text-[13px] text-alabaster">
+        <div data-announce class="container-x relative grid h-9 place-items-center overflow-hidden text-center">
+          <p class="col-start-1 row-start-1 transition duration-700">Demo de tienda con marca ficticia. Explórala como si fueras cliente.</p>
+          <p class="col-start-1 row-start-1 -translate-y-2 opacity-0 transition duration-700" aria-hidden="true">Envío gratis desde ₡50 000 a todo Costa Rica</p>
+          <p class="col-start-1 row-start-1 -translate-y-2 opacity-0 transition duration-700" aria-hidden="true">Paga con tarjeta, SINPE Móvil o en cuotas BAC</p>
+        </div>
       </div>
-    </div>
-
-    <header class="sticky top-0 z-40 border-b border-line bg-ivory/95 backdrop-blur">
-      <div class="container-x flex h-16 items-center justify-between gap-4">
-        <button id="menu-open" class="lg:hidden -ml-2 p-2" aria-label="Abrir menú" aria-controls="mobile-menu" aria-expanded="false"><Icon name="menu" class="h-6 w-6" /></button>
-        <a href={u('/')} class="h-display text-2xl sm:text-3xl" aria-label={`${store.name}, ir al inicio`}>Velora<span class="text-amber">.</span></a>
-        <nav class="hidden lg:block" aria-label="Principal">
-          <ul class="flex items-center gap-7 text-sm font-medium">
-            {nav.map((n) => <li><a class="hover:text-amber-dark" href={u(n.href)}>{n.name}</a></li>)}
+      <div class="container-x grid h-[72px] grid-cols-[1fr_auto_1fr] items-center">
+        <nav class="flex items-center" aria-label="Principal">
+          <button class="-ml-2 p-2 lg:hidden" data-open="menu-drawer" aria-label="Abrir menú"><Icon name="menu" class="h-6 w-6" /></button>
+          <ul class="hidden items-center gap-8 text-[15px] lg:flex">
+            <li class="has-mega">
+              <a href={u('/catalogo/')} class="link-u py-6">Fragancias</a>
+              <div class="mega absolute inset-x-0 top-full border-t border-mist bg-alabaster text-espresso shadow-[0_30px_60px_-30px_rgb(35_26_21/.35)]">
+                <div class="container-x grid grid-cols-[repeat(4,1fr)_1.4fr] gap-10 py-10">
+                  {[['Para ella', 'dama'], ['Para él', 'caballero'], ['Para compartir', 'unisex']].map(([t, g]) => (
+                    <div>
+                      <a href={u(`/colecciones/${g}/`)} class="display text-2xl">{t}</a>
+                      <ul class="mt-4 space-y-2.5 text-[15px] text-stone">
+                        {byGender(g).map((p) => <li><a class="link-u hover:text-espresso" href={u(`/producto/${p.slug}/`)}>{p.name}</a></li>)}
+                      </ul>
+                    </div>
+                  ))}
+                  <div>
+                    <p class="display text-2xl">Por familia</p>
+                    <ul class="mt-4 space-y-2.5 text-[15px] text-stone">
+                      {families.map((f) => <li><a class="link-u hover:text-espresso" href={u(`/catalogo/?familia=${encodeURIComponent(f)}`)}>{f}</a></li>)}
+                    </ul>
+                  </div>
+                  <div class="grid grid-cols-2 gap-4">
+                    {[['Recién llegados', '/colecciones/novedades/', photos.A17], ['Estuches de regalo', '/colecciones/estuches/', photos.B13]].map(([t, h, img]) => (
+                      <a href={u(h)} class="group/t relative block aspect-[3/4] overflow-hidden">
+                        <img src={unsplash(img, 420, 560)} alt="" loading="lazy" class="h-full w-full object-cover transition duration-1000 group-hover/t:scale-105" />
+                        <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 p-4 text-alabaster">{t}</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </li>
+            {nav.map((n) => <li><a class="link-u" href={u(n.href)}>{n.name}</a></li>)}
           </ul>
         </nav>
-        <div class="flex items-center gap-1">
+        <a href={u('/')} class="display text-[28px] tracking-[0.18em] sm:text-[32px]" aria-label={`${store.name}, inicio`}>VELORA</a>
+        <div class="flex items-center justify-end gap-1">
+          <a href={u('/contacto/')} class="link-u mr-4 hidden text-[15px] lg:inline">Tienda y contacto</a>
           <a href={u('/catalogo/')} class="p-2" aria-label="Buscar perfumes"><Icon name="search" /></a>
-          <button id="cart-open" class="relative p-2" aria-label="Abrir carrito">
+          <button class="relative p-2" data-open="cart-drawer" aria-label="Abrir carrito">
             <Icon name="bag" />
-            <span data-cart-count class="absolute -right-0.5 -top-0.5 hidden h-5 min-w-5 items-center justify-center rounded-full bg-amber px-1 text-[11px] font-bold text-white">0</span>
+            <span data-cart-count class="absolute right-0 top-0 hidden h-[18px] min-w-[18px] place-items-center rounded-full bg-oxblood px-1 text-[11px] font-medium text-alabaster">0</span>
           </button>
         </div>
       </div>
     </header>
 
-    <div id="mobile-menu" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Menú">
-      <div data-close class="absolute inset-0 bg-black/40"></div>
-      <nav class="absolute left-0 top-0 h-full w-80 max-w-[85%] overflow-y-auto bg-ivory p-6">
-        <div class="mb-6 flex items-center justify-between">
-          <span class="h-display text-2xl">Velora<span class="text-amber">.</span></span>
+    <!-- Menú móvil -->
+    <div id="menu-drawer" class="drawer left fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Menú">
+      <div class="scrim absolute inset-0 bg-espresso/50" data-close></div>
+      <nav class="panel absolute left-0 top-0 flex h-full w-[88%] max-w-sm flex-col overflow-y-auto bg-alabaster">
+        <div class="flex items-center justify-between px-6 py-5">
+          <span class="display text-2xl tracking-[0.18em]">VELORA</span>
           <button data-close class="p-2" aria-label="Cerrar menú"><Icon name="close" /></button>
         </div>
-        <ul class="space-y-1 text-lg">
-          {nav.map((n) => <li><a class="block border-b border-line py-3" href={u(n.href)}>{n.name}</a></li>)}
-          <li><a class="block border-b border-line py-3" href={u('/preguntas-frecuentes/')}>Preguntas frecuentes</a></li>
-          <li><a class="block border-b border-line py-3" href={u('/contacto/')}>Contacto y ubicación</a></li>
+        <ul class="px-6 text-[22px]">
+          {[{ name: 'Todo el catálogo', href: '/catalogo/' }, ...nav, { name: 'Unisex', href: '/colecciones/unisex/' }, { name: 'Preguntas frecuentes', href: '/preguntas-frecuentes/' }, { name: 'Tienda y contacto', href: '/contacto/' }].map((n) => (
+            <li><a class="display flex items-center justify-between border-b border-mist py-4" href={u(n.href)}>{n.name}<Icon name="chevron" class="h-4 w-4 text-stone" /></a></li>
+          ))}
         </ul>
+        <div class="mt-auto p-6">
+          <a href={u('/colecciones/novedades/')} class="relative block aspect-[16/10] overflow-hidden">
+            <img src={unsplash(photos.A17, 600, 375)} alt="" loading="lazy" class="h-full w-full object-cover" />
+            <span class="display absolute bottom-3 left-4 text-2xl text-alabaster">Recién llegados</span>
+          </a>
+        </div>
       </nav>
     </div>
 
-    <main id="contenido" class="flex-1">
+    <main id="contenido" class={hero ? '' : 'pt-[108px]'}>
       <slot />
     </main>
 
-    <footer class="mt-20 border-t border-line bg-sand/60">
-      <div class="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <p class="h-display text-3xl">Velora<span class="text-amber">.</span></p>
-          <p class="mt-3 text-sm text-muted">{store.tagline}. Perfumería en línea y tienda física en San Pedro.</p>
-          <ul class="mt-5 flex gap-3">
-            {store.social.map((s) => <li><a href={s.href} class="grid h-10 w-10 place-items-center rounded-full border border-ink/20 hover:bg-ink hover:text-ivory" aria-label={`${s.name} (enlace de ejemplo)`}><Icon name={s.icon} /></a></li>)}
+    <footer class="mt-28 bg-espresso text-alabaster">
+      <div class="container-x grid gap-12 py-20 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div class="max-w-sm">
+          <p class="display text-4xl tracking-[0.18em]">VELORA</p>
+          <p class="mt-5 leading-relaxed text-alabaster/70">Recibe lanzamientos y preventas antes que nadie. Un correo al mes, sin relleno.</p>
+          <form class="mt-6 flex border-b border-alabaster/40 focus-within:border-alabaster" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Listo';">
+            <label for="nl" class="sr-only">Tu correo</label>
+            <input id="nl" type="email" required placeholder="Tu correo" class="w-full bg-transparent py-3 outline-none placeholder:text-alabaster/50" />
+            <button class="shrink-0 px-2 text-sm">Suscribirme</button>
+          </form>
+          <ul class="mt-8 flex gap-3">
+            {store.social.map((s) => <li><a href={s.href} class="grid h-11 w-11 place-items-center rounded-full border border-alabaster/25 transition hover:bg-alabaster hover:text-espresso" aria-label={`${s.name} (enlace de ejemplo)`}><Icon name={s.icon} /></a></li>)}
           </ul>
         </div>
         <div>
-          <p class="font-semibold">Tienda</p>
-          <ul class="mt-3 space-y-2 text-sm text-muted">
-            {collections.slice(0, 6).map((c) => <li><a class="hover:text-ink" href={u(`/colecciones/${c.slug}/`)}>{c.title}</a></li>)}
+          <p class="text-sm text-alabaster/50">Tienda</p>
+          <ul class="mt-4 space-y-3">
+            {[['Todo el catálogo', '/catalogo/'], ['Dama', '/colecciones/dama/'], ['Caballero', '/colecciones/caballero/'], ['Unisex', '/colecciones/unisex/'], ['Estuches de regalo', '/colecciones/estuches/'], ['Ofertas', '/colecciones/ofertas/']].map(([t, h]) => <li><a class="link-u" href={u(h)}>{t}</a></li>)}
           </ul>
         </div>
         <div>
-          <p class="font-semibold">Ayuda</p>
-          <ul class="mt-3 space-y-2 text-sm text-muted">
-            <li><a class="hover:text-ink" href={u('/preguntas-frecuentes/')}>Preguntas frecuentes</a></li>
-            <li><a class="hover:text-ink" href={u('/envios/')}>Envíos, cambios y garantía</a></li>
-            <li><a class="hover:text-ink" href={u('/mayoristas/')}>Ventas al por mayor</a></li>
-            <li><a class="hover:text-ink" href={u('/contacto/')}>Contacto y ubicación</a></li>
+          <p class="text-sm text-alabaster/50">Ayuda</p>
+          <ul class="mt-4 space-y-3">
+            {[['Preguntas frecuentes', '/preguntas-frecuentes/'], ['Envíos y cambios', '/envios/'], ['Ventas al por mayor', '/mayoristas/'], ['Tienda y contacto', '/contacto/']].map(([t, h]) => <li><a class="link-u" href={u(h)}>{t}</a></li>)}
           </ul>
         </div>
         <div>
-          <p class="font-semibold">Visítanos</p>
-          <ul class="mt-3 space-y-3 text-sm text-muted">
-            <li class="flex gap-2"><Icon name="pin" class="mt-0.5 h-4 w-4 shrink-0" />{store.address}</li>
-            {store.hours.slice(0, 2).map((h) => <li class="flex gap-2"><Icon name="clock" class="mt-0.5 h-4 w-4 shrink-0" />{h.days}: {h.time}</li>)}
-            <li class="flex gap-2"><Icon name="mail" class="mt-0.5 h-4 w-4 shrink-0" />{store.email}</li>
-          </ul>
-          <p class="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold text-muted">
-            <span class="rounded border border-line bg-white px-2 py-1">VISA</span>
-            <span class="rounded border border-line bg-white px-2 py-1">MASTERCARD</span>
-            <span class="rounded border border-line bg-white px-2 py-1">AMEX</span>
-            <span class="rounded border border-line bg-white px-2 py-1">SINPE MÓVIL</span>
-          </p>
+          <p class="text-sm text-alabaster/50">Visítanos</p>
+          <address class="mt-4 space-y-3 not-italic text-alabaster/85">
+            <p>{store.address}</p>
+            {store.hours.slice(0, 2).map((h) => <p>{h.days}: {h.time}</p>)}
+            <p>{store.email}</p>
+          </address>
         </div>
       </div>
-      <div class="border-t border-line">
-        <div class="container-x flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {store.name}. Marca ficticia creada para demostración. Los productos y precios no son reales.</p>
-          <p>Diseño de demostración inspirado en tiendas Shopify · Hecho con Astro y Tailwind CSS</p>
+      <div class="border-t border-alabaster/15">
+        <div class="container-x flex flex-col gap-3 py-6 text-[13px] text-alabaster/55 md:flex-row md:items-center md:justify-between">
+          <p>© {new Date().getFullYear()} {store.name}. Marca ficticia de demostración: productos y precios no son reales.</p>
+          <p class="flex flex-wrap items-center gap-2">
+            {['Visa', 'Mastercard', 'Amex', 'SINPE Móvil', 'Cuotas BAC'].map((m) => <span class="rounded border border-alabaster/20 px-2 py-0.5">{m}</span>)}
+          </p>
         </div>
       </div>
     </footer>
 
     <!-- Carrito lateral -->
-    <div id="cart-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="cart-title">
-      <div data-close class="absolute inset-0 bg-black/40"></div>
-      <aside class="absolute right-0 top-0 flex h-full w-[420px] max-w-full flex-col bg-ivory">
-        <div class="flex items-center justify-between border-b border-line px-5 py-4">
-          <h2 id="cart-title" class="h-display text-2xl">Tu carrito</h2>
+    <div id="cart-drawer" class="drawer fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+      <div class="scrim absolute inset-0 bg-espresso/50" data-close></div>
+      <aside class="panel absolute right-0 top-0 flex h-full w-[440px] max-w-full flex-col bg-alabaster">
+        <div class="flex items-center justify-between px-6 py-5">
+          <h2 id="cart-title" class="display text-3xl">Tu carrito</h2>
           <button data-close class="p-2" aria-label="Cerrar carrito"><Icon name="close" /></button>
         </div>
-        <div data-free-ship class="px-5 pt-4 text-sm"></div>
-        <ul data-cart-items class="flex-1 divide-y divide-line overflow-y-auto px-5"></ul>
-        <div class="border-t border-line p-5">
-          <div class="flex justify-between text-base font-semibold"><span>Subtotal</span><span data-cart-subtotal>₡0</span></div>
-          <p class="mt-1 text-xs text-muted">Envío e impuestos se calculan en el checkout.</p>
-          <a href={u('/checkout/')} class="btn-primary mt-4 w-full">Finalizar compra</a>
-          <a href={u('/carrito/')} class="mt-2 block text-center text-sm underline">Ver carrito</a>
+        <div data-free-ship class="px-6"></div>
+        <ul data-cart-items class="flex-1 divide-y divide-mist overflow-y-auto px-6"></ul>
+        <div data-cart-footer class="hidden border-t border-mist p-6">
+          <div class="flex justify-between text-lg"><span>Subtotal</span><span data-cart-subtotal class="font-medium">₡0</span></div>
+          <p class="mt-1 text-[13px] text-stone">El envío se calcula en el siguiente paso.</p>
+          <a href={u('/checkout/')} class="btn-solid mt-5 w-full">Ir a pagar</a>
+          <a href={u('/carrito/')} class="mt-3 block text-center text-sm underline underline-offset-4">Ver carrito</a>
         </div>
       </aside>
     </div>
 
-    <div id="toast" class="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-3 text-sm text-ivory opacity-0 transition-opacity" role="status" aria-live="polite"></div>
+    <dialog id="quickview" class="qv" aria-label="Vista rápida">
+      <div class="qv-inner relative overflow-hidden bg-alabaster">
+        <button data-qv-close class="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-alabaster/90" aria-label="Cerrar vista rápida"><Icon name="close" /></button>
+        <div class="qv-body grid max-h-[88vh] overflow-y-auto md:grid-cols-2"></div>
+      </div>
+    </dialog>
 
-    <!-- CTA flotante de WhatsApp (apunta al creador de la demo) -->
-    <a href={waLink()} target="_blank" rel="noopener" class="group fixed bottom-5 right-5 z-40 flex items-center gap-3 rounded-full bg-[#25D366] py-3 pl-3 pr-3 text-white shadow-lg shadow-black/20 transition hover:pr-5 sm:pr-5" aria-label="Quiero una tienda así: escribir por WhatsApp">
-      <svg viewBox="0 0 32 32" class="h-7 w-7" fill="currentColor" aria-hidden="true"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.5.7 4.8 2 6.8L3.5 29l6.8-1.8a12.6 12.6 0 0 0 5.7 1.4C23 28.6 28.7 23 28.7 16S23 3 16 3Zm0 23.2c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4 1 1.1-3.9-.3-.4a10.4 10.4 0 0 1-1.6-5.6C5.4 9.8 10.1 5.2 16 5.2s10.6 4.6 10.6 10.4S21.9 26.2 16 26.2Zm5.8-7.8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4c.2.2 2.2 3.4 5.4 4.8 2 .9 2.8.9 3.8.8.6-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5-.3-.2-.6-.3Z"/></svg>
-      <span class="hidden text-sm font-semibold sm:inline">¿Quieres una tienda así?</span>
+    <div id="toast" class="pointer-events-none fixed bottom-24 left-1/2 z-[60] -translate-x-1/2 translate-y-4 rounded-full bg-espresso px-5 py-3 text-sm text-alabaster opacity-0 shadow-lg transition duration-500" role="status" aria-live="polite"></div>
+
+    <a href={waLink()} target="_blank" rel="noopener" class="group fixed bottom-5 right-5 z-40 flex items-center gap-0 rounded-full bg-[#25D366] p-3.5 text-white shadow-[0_12px_30px_-8px_rgb(0_0_0/.45)] transition-all duration-500 hover:gap-3 hover:pr-5" aria-label="Quiero una tienda así: escribir por WhatsApp">
+      <svg viewBox="0 0 32 32" class="h-7 w-7 shrink-0" fill="currentColor" aria-hidden="true"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.5.7 4.8 2 6.8L3.5 29l6.8-1.8a12.6 12.6 0 0 0 5.7 1.4C23 28.6 28.7 23 28.7 16S23 3 16 3Zm0 23.2c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4 1 1.1-3.9-.3-.4a10.4 10.4 0 0 1-1.6-5.6C5.4 9.8 10.1 5.2 16 5.2s10.6 4.6 10.6 10.4S21.9 26.2 16 26.2Zm5.8-7.8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4c.[REDACTED-PAN]s.3-1.4.2-1.5-.3-.2-.6-.3Z"/></svg>
+      <span class="max-w-0 overflow-hidden whitespace-nowrap text-sm font-medium transition-all duration-500 group-hover:max-w-[220px]">Quiero una tienda así</span>
     </a>
 
     <script>
-      import { initCart } from '../scripts/cart';
-      initCart();
-      const mm = document.getElementById('mobile-menu')!;
-      const open = document.getElementById('menu-open')!;
-      open.addEventListener('click', () => { mm.classList.remove('hidden'); open.setAttribute('aria-expanded', 'true'); });
-      mm.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', () => { mm.classList.add('hidden'); open.setAttribute('aria-expanded', 'false'); }));
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { mm.classList.add('hidden'); document.getElementById('cart-drawer')!.classList.add('hidden'); } });
+      import { initUI } from '../scripts/ui';
+      initUI();
     </script>
   </body>
 </html>
